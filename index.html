@@ -1,1 +1,276 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Yasmine's Math Tutor - Miss Lily</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; color: #333; }
+.container { max-width: 900px; margin: 0 auto; padding: 20px; }
+.header { text-align: center; color: white; margin-bottom: 20px; }
+.header h1 { font-size: 2rem; }
+.teacher-section { display: flex; gap: 20px; background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+.avatar-stage { width: 160px; height: 160px; border-radius: 50%; overflow: hidden; border: 5px solid #ffd700; flex-shrink: 0; }
+.avatar-stage img { width: 100%; height: 100%; object-fit: cover; }
+.speech-bubble { background: #f0f4ff; border-radius: 20px; padding: 20px; flex: 1; min-width: 200px; }
+.speech-text { font-size: 1.15rem; line-height: 1.5; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+button { padding: 12px 20px; border: none; border-radius: 12px; font-size: 1rem; cursor: pointer; font-weight: 600; }
+.btn-primary { background: #4CAF50; color: white; }
+.btn-secondary { background: #2196F3; color: white; }
+.btn-warning { background: #FF9800; color: white; }
+.btn-danger { background: #f44336; color: white; }
+.lesson-area { background: white; border-radius: 20px; padding: 25px; }
+.problem { font-size: 1.3rem; margin: 20px 0; padding: 20px; background: #fff8e1; border-radius: 12px; border-left: 5px solid #ffc107; }
+.options { display: flex; flex-direction: column; gap: 10px; margin: 15px 0; }
+.option { padding: 15px 20px; background: #e3f2fd; border-radius: 10px; cursor: pointer; font-size: 1.1rem; }
+.option.correct { background: #c8e6c9; }
+.option.wrong { background: #ffcdd2; }
+input[type=number] { font-size: 1.3rem; padding: 12px; border: 2px solid #ddd; border-radius: 10px; width: 150px; text-align: center; }
+.topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 15px 0; }
+.topic-btn { padding: 15px; background: #7e57c2; color: white; border-radius: 12px; text-align: center; }
+.hidden { display: none !important; }
+.status { font-size: 0.9rem; color: #555; margin-top: 10px; min-height: 1.2em; }
+.progress { display: flex; gap: 8px; margin: 15px 0; flex-wrap: wrap; }
+.star { font-size: 1.5rem; opacity: 0.3; }
+.star.earned { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>🌟 Yasmine's Math Tutor 🌟</h1><p>Learning with Miss Lily — Full Year</p></div>
+  <div class="teacher-section">
+    <div class="avatar-stage"><img src="teacher.jpg" alt="Miss Lily"></div>
+    <div class="speech-bubble">
+      <div class="speech-text" id="speechText">Hi Yasmine! I'm Miss Lily. We have a whole year of math ready: place value, addition, measurement, time, money, shapes, fractions and more. Tap a topic or talk to me!</div>
+      <div class="controls">
+        <button class="btn-primary" onclick="startListening()">🎤 Talk to Miss Lily</button>
+        <button class="btn-secondary" onclick="speakText()">🔊 Hear again</button>
+        <button class="btn-danger" onclick="speak('Hey Yasmine, eyes on the work please!')">Focus!</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+  <div class="lesson-area">
+    <div class="topics" id="topicMenu">
+      <button class="topic-btn" onclick="startTopic('measuring')">📏 Measuring</button>
+      <button class="topic-btn" onclick="startTopic('numberline')">🔢 Number Lines</button>
+      <button class="topic-btn" onclick="startTopic('barmodel')">📊 Bar Models</button>
+      <button class="topic-btn" onclick="startTopic('addsub')">➕➖ Add & Subtract</button>
+      <button class="topic-btn" onclick="startTopic('wordproblems')">📝 Word Problems</button>
+      <button class="topic-btn" onclick="startTopic('placevalue')">💯 Place Value</button>
+      <button class="topic-btn" onclick="startTopic('time')">⏰ Time</button>
+      <button class="topic-btn" onclick="startTopic('money')">💰 Money</button>
+      <button class="topic-btn" onclick="startTopic('shapes')">🔷 Shapes</button>
+      <button class="topic-btn" onclick="startTopic('skipcount')">⏭️ Skip Counting</button>
+      <button class="topic-btn" onclick="startTopic('fractions')">🍕 Fractions</button>
+      <button class="topic-btn" onclick="startTopic('data')">📊 Data & Graphs</button>
+    </div>
+    <div id="problemArea" class="hidden"></div>
+    <div class="progress" id="progressStars"></div>
+  </div>
+</div>
+<script>
+let recognition, isListening = false, currentProblem = null, stars = 0;
+function speak(text) {
+  document.getElementById('speechText').textContent = text;
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.9; u.pitch = 1.1; u.lang = 'en-US';
+  const voices = window.speechSynthesis.getVoices();
+  const female = voices.find(v => /Female|Samantha|Google US English/i.test(v.name));
+  if (female) u.voice = female;
+  window.speechSynthesis.speak(u);
+}
+function speakText() { speak(document.getElementById('speechText').textContent); }
+function startListening() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Try Chrome for voice.'); return; }
+  if (!recognition) {
+    recognition = new SR();
+    recognition.lang = 'en-US';
+    recognition.onresult = e => {
+      const t = e.results[0][0].transcript.toLowerCase();
+      document.getElementById('status').textContent = 'You said: ' + t;
+      handleVoice(t);
+    };
+    recognition.onend = () => { isListening = false; };
+  }
+  if (!isListening) { recognition.start(); isListening = true; document.getElementById('status').textContent = 'Listening...'; }
+}
+function handleVoice(text) {
+  if (/measure|length|ruler/.test(text)) startTopic('measuring');
+  else if (/number line/.test(text)) startTopic('numberline');
+  else if (/bar|model/.test(text)) startTopic('barmodel');
+  else if (/add|subtract|plus|minus/.test(text)) startTopic('addsub');
+  else if (/word|problem|story/.test(text)) startTopic('wordproblems');
+  else if (/place|value|hundred|tens/.test(text)) startTopic('placevalue');
+  else if (/time|clock/.test(text)) startTopic('time');
+  else if (/money|dollar|coin|cent/.test(text)) startTopic('money');
+  else if (/shape|circle|square|triangle/.test(text)) startTopic('shapes');
+  else if (/skip|count/.test(text)) startTopic('skipcount');
+  else if (/fraction|half|third|fourth/.test(text)) startTopic('fractions');
+  else if (/graph|data|chart/.test(text)) startTopic('data');
+  else if (/help|stuck/.test(text)) speak("It's okay to feel stuck! Let's look at the problem together.");
+  else speak('Try saying place value, money, fractions, or measuring!');
+}
+const problems = {
+  measuring: [
+    { type:'choice', q:"Leo's skateboard is about how long?", options:['About 3 inches','About 3 feet','About 3 meters','About 3 centimeters'], answer:1, explain:'A skateboard is about 3 feet long.' },
+    { type:'number', q:'A sticker covers 5 paper clips of 1 cm each. How long is it in cm?', answer:5, explain:'5 paper clips × 1 cm = 5 cm.' },
+    { type:'choice', q:'Best unit for a classroom length?', options:['Centimeters','Inches','Meters','Millimeters'], answer:2, explain:'Meters are best for classroom length.' },
+    { type:'number', q:'Pencil 15 cm, crayon 8 cm. How much longer is the pencil?', answer:7, explain:'15 − 8 = 7 cm.' }
+  ],
+  numberline: [
+    { type:'number', q:'Start at 4. Jump forward 3. Where do you land?', answer:7, explain:'4 + 3 = 7.' },
+    { type:'number', q:'Start at 20. Jump back 6. Where do you land?', answer:14, explain:'20 − 6 = 14.' },
+    { type:'number', q:'Start at 35. Jump forward 10. Where do you land?', answer:45, explain:'35 + 10 = 45.' },
+    { type:'number', q:'Start at 100. Jump back 25. Where do you land?', answer:75, explain:'100 − 25 = 75.' }
+  ],
+  barmodel: [
+    { type:'number', q:'8 red apples and 5 green. How many in total?', answer:13, explain:'8 + 5 = 13.' },
+    { type:'number', q:'Mia has 24 stickers and gives 9 away. How many left?', answer:15, explain:'24 − 9 = 15.' },
+    { type:'number', q:'18 passengers, 7 more get on. How many now?', answer:25, explain:'18 + 7 = 25.' },
+    { type:'number', q:'40 children, 16 boys. How many girls?', answer:24, explain:'40 − 16 = 24.' }
+  ],
+  addsub: [
+    { type:'number', q:'What is 23 + 15?', answer:38, explain:'23 + 15 = 38.' },
+    { type:'number', q:'What is 40 − 12?', answer:28, explain:'40 − 12 = 28.' },
+    { type:'number', q:'What is 56 + 27?', answer:83, explain:'56 + 27 = 83.' },
+    { type:'number', q:'What is 72 − 35?', answer:37, explain:'72 − 35 = 37.' },
+    { type:'number', q:'What is 48 + 36?', answer:84, explain:'48 + 36 = 84.' },
+    { type:'number', q:'What is 90 − 47?', answer:43, explain:'90 − 47 = 43.' },
+    { type:'number', q:'What is 125 + 40?', answer:165, explain:'125 + 40 = 165.' },
+    { type:'number', q:'What is 200 − 75?', answer:125, explain:'200 − 75 = 125.' }
+  ],
+  wordproblems: [
+    { type:'number', q:'Maya has 35 stickers and gets 12 more. How many now?', answer:47, explain:'35 + 12 = 47.' },
+    { type:'number', q:'60 crayons, 15 used. How many left?', answer:45, explain:'60 − 15 = 45.' },
+    { type:'number', q:'48 cupcakes morning + 36 afternoon. How many in all?', answer:84, explain:'48 + 36 = 84.' },
+    { type:'number', q:'Sam had 70 marbles, gave 28 away. How many left?', answer:42, explain:'70 − 28 = 42.' },
+    { type:'number', q:'25 children on bus, 9 more get on. How many now?', answer:34, explain:'25 + 9 = 34.' },
+    { type:'number', q:'Book has 96 pages, Lila read 47. Pages left?', answer:49, explain:'96 − 47 = 49.' }
+  ],
+  placevalue: [
+    { type:'choice', q:'Value of the 4 in 348?', options:['4','40','400','4000'], answer:2, explain:'4 is in the hundreds place → 400.' },
+    { type:'number', q:'How many tens in 250?', answer:25, explain:'250 = 25 tens.' },
+    { type:'number', q:'3 hundreds, 5 tens, 2 ones = ?', answer:352, explain:'300 + 50 + 2 = 352.' },
+    { type:'choice', q:'Greater: 467 or 476?', options:['467','476','Equal'], answer:1, explain:'476 has more tens.' },
+    { type:'number', q:'Value of the 7 in 572?', answer:70, explain:'7 is in the tens place → 70.' },
+    { type:'number', q:'6 hundreds + 0 tens + 9 ones = ?', answer:609, explain:'609.' },
+    { type:'choice', q:'100 more than 356?', options:['366','456','346','556'], answer:1, explain:'356 + 100 = 456.' },
+    { type:'number', q:'How many hundreds in 800?', answer:8, explain:'8 hundreds.' }
+  ],
+  time: [
+    { type:'choice', q:'Hour hand on 3, minute hand on 12. Time?', options:['3:00','12:15','3:30','12:00'], answer:0, explain:'Exactly 3:00.' },
+    { type:'number', q:'Minutes in one hour?', answer:60, explain:'60 minutes.' },
+    { type:'choice', q:'2:00 plus 30 minutes?', options:['2:30','3:00','1:30','2:15'], answer:0, explain:'2:30.' },
+    { type:'choice', q:'Minute hand on 6 means how many minutes?', options:['15','30','45','6'], answer:1, explain:'6 × 5 = 30 minutes.' }
+  ],
+  money: [
+    { type:'number', q:'3 dimes + 2 nickels = how many cents?', answer:40, explain:'30 + 10 = 40 cents.' },
+    { type:'choice', q:'Worth more: 4 quarters or 9 dimes?', options:['4 quarters','9 dimes','Same'], answer:0, explain:'4 quarters = 100¢, 9 dimes = 90¢.' },
+    { type:'number', q:'Toy costs 75¢. Pay with $1. Change in cents?', answer:25, explain:'100 − 75 = 25.' },
+    { type:'number', q:'How many nickels equal 1 quarter?', answer:5, explain:'25 ÷ 5 = 5.' },
+    { type:'number', q:'2 quarters + 1 dime + 3 pennies = cents?', answer:63, explain:'50 + 10 + 3 = 63.' }
+  ],
+  shapes: [
+    { type:'choice', q:'Sides on a triangle?', options:['2','3','4','5'], answer:1, explain:'3 sides.' },
+    { type:'choice', q:'4 equal sides and 4 right angles?', options:['Circle','Triangle','Square','Rectangle'], answer:2, explain:'Square.' },
+    { type:'number', q:'Circle cut into 2 equal parts: how many halves?', answer:2, explain:'2 halves.' },
+    { type:'choice', q:'Rectangle cut into 4 equal parts: each part is a?', options:['half','third','fourth','whole'], answer:2, explain:'A fourth.' },
+    { type:'choice', q:'Shape with no sides and no corners?', options:['Square','Triangle','Circle','Rectangle'], answer:2, explain:'Circle.' },
+    { type:'number', q:'How many sides does a hexagon have?', answer:6, explain:'6 sides.' }
+  ],
+  skipcount: [
+    { type:'number', q:'Count by 2s: 2,4,6,8,___?', answer:10, explain:'Next is 10.' },
+    { type:'number', q:'Count by 5s: 5,10,15,20,___?', answer:25, explain:'Next is 25.' },
+    { type:'number', q:'4 groups of 5 = ?', answer:20, explain:'4 × 5 = 20.' },
+    { type:'number', q:'Count by 10s: 30,40,50,___?', answer:60, explain:'Next is 60.' },
+    { type:'number', q:'3 rows of 4 stars = ?', answer:12, explain:'3 × 4 = 12.' },
+    { type:'number', q:'Count by 100s: 200,300,400,___?', answer:500, explain:'Next is 500.' }
+  ],
+  fractions: [
+    { type:'choice', q:'Pizza cut into 4 equal slices. You eat 1. What fraction?', options:['1/2','1/3','1/4','1/5'], answer:2, explain:'1/4.' },
+    { type:'choice', q:'Which shows halves?', options:['3 equal parts','2 equal parts','4 equal parts','5 equal parts'], answer:1, explain:'2 equal parts = halves.' },
+    { type:'number', q:'Sandwich cut into 3 equal pieces. Pieces for a whole?', answer:3, explain:'3 thirds make a whole.' },
+    { type:'choice', q:'Bigger: 1/2 or 1/4 of the same cookie?', options:['1/2','1/4','Same'], answer:0, explain:'1/2 is bigger.' }
+  ],
+  data: [
+    { type:'number', q:'6 like apples, 4 bananas, 5 oranges. How many children?', answer:15, explain:'6+4+5=15.' },
+    { type:'number', q:'Each star = 2 books. 5 stars for Maya. Books read?', answer:10, explain:'5 × 2 = 10.' },
+    { type:'choice', q:'Best way to show favorite colors?', options:['Number line','Bar graph','Clock','Ruler'], answer:1, explain:'Bar graph.' }
+  ]
+};
+const intros = {
+  measuring:'Let\'s practice measuring length!',
+  numberline:'Number lines help us jump and count!',
+  barmodel:'Bar models show parts and the whole!',
+  addsub:'Let\'s add and subtract!',
+  wordproblems:'Story problems are fun puzzles!',
+  placevalue:'Hundreds, tens, and ones!',
+  time:'Let\'s tell time!',
+  money:'Money math is useful!',
+  shapes:'Shapes are everywhere!',
+  skipcount:'Skip counting makes us fast!',
+  fractions:'Equal parts of a whole!',
+  data:'Graphs help us see information!'
+};
+function startTopic(topic) {
+  const list = problems[topic];
+  if (!list) return;
+  currentProblem = list[Math.floor(Math.random()*list.length)];
+  document.getElementById('topicMenu').classList.add('hidden');
+  document.getElementById('problemArea').classList.remove('hidden');
+  renderProblem();
+  speak(intros[topic] || 'Let\'s practice!');
+}
+function renderProblem() {
+  const p = currentProblem, area = document.getElementById('problemArea');
+  let html = '<div class="problem">' + p.q + '</div>';
+  if (p.type === 'choice') {
+    html += '<div class="options">';
+    p.options.forEach((opt,i) => { html += '<div class="option" onclick="selectOption('+i+')">'+opt+'</div>'; });
+    html += '</div>';
+  } else {
+    html += '<input type="number" id="answerInput" placeholder="Your answer"> <button class="btn-primary" onclick="checkNumber()">Check</button>';
+  }
+  html += '<div id="feedback"></div><button class="btn-secondary" onclick="showTopics()" style="margin-top:15px">Back to topics</button>';
+  area.innerHTML = html;
+}
+function selectOption(idx) {
+  const p = currentProblem;
+  document.querySelectorAll('.option').forEach((opt,i) => {
+    if (i === p.answer) opt.classList.add('correct');
+    else if (i === idx) opt.classList.add('wrong');
+  });
+  const ok = idx === p.answer;
+  document.getElementById('feedback').innerHTML = '<p style="color:'+(ok?'green':'red')+';font-weight:bold">'+(ok?'Great job! ':'Not quite. ')+p.explain+'</p>';
+  speak((ok?'Great job! ':'Not quite. ') + p.explain);
+  if (ok) earnStar();
+}
+function checkNumber() {
+  const val = parseInt(document.getElementById('answerInput').value, 10);
+  const ok = val === currentProblem.answer;
+  document.getElementById('feedback').innerHTML = '<p style="color:'+(ok?'green':'red')+';font-weight:bold">'+(ok?'Correct! ':'Try again. ')+currentProblem.explain+'</p>';
+  speak((ok?'Correct! ':'Try again. ') + currentProblem.explain);
+  if (ok) earnStar();
+}
+function showTopics() {
+  document.getElementById('problemArea').classList.add('hidden');
+  document.getElementById('topicMenu').classList.remove('hidden');
+  speak('What would you like to practice next?');
+}
+function earnStar() { stars++; updateStars(); }
+function updateStars() {
+  const el = document.getElementById('progressStars');
+  el.innerHTML = '';
+  for (let i=0;i<10;i++) el.innerHTML += '<span class="star '+(i<stars?'earned':'')+'">⭐</span>';
+}
+updateStars();
+setTimeout(() => speak('Hi Yasmine! I\'m Miss Lily. We have a full year of math: measuring, place value, addition, time, money, shapes, fractions and more. Tap a topic or talk to me!'), 600);
+</script>
+</body>
+</html>
