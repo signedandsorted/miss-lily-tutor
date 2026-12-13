@@ -1626,11 +1626,11 @@ function askMissLilyText() {
 }
 
 function tryMathQuestion(raw) {
-  const t = raw.toLowerCase().replace(/what's|what is|how much is|calculate|equals|\?/g, ' ').trim();
-  // Arithmetic: a + b, a - b, a * b, a / b
-  const m = t.match(/(\d+)\s*(\+|plus|add|and|-|minus|take away|subtract|\*|x|times|multiplied by|\/|divided by)\s*(\d+)/);
-  if (m) {
-    const a = parseInt(m[1], 10), op = m[2], b = parseInt(m[3], 10);
+  const t = raw.toLowerCase().replace(/what's|what is|how much is|calculate|equals|\?|please|can you|show me|tell me/g, ' ').trim();
+  // Simple arithmetic patterns
+  const arith = t.match(/(\d+)\s*(\+|plus|add|and|minus|\-|subtract|take away|\*|x|times|multiplied by|\/|divided by)\s*(\d+)/);
+  if (arith) {
+    const a = parseInt(arith[1], 10), op = arith[2], b = parseInt(arith[3], 10);
     if (['+', 'plus', 'add', 'and'].includes(op)) {
       return `Great question! ${a} plus ${b} equals ${a + b}. You can start at ${a} and count up ${b}!`;
     }
@@ -1641,16 +1641,75 @@ function tryMathQuestion(raw) {
       return `${a} times ${b} means ${a} groups of ${b}, which equals ${a * b}!`;
     }
     if (['/', 'divided by'].includes(op) && b !== 0) {
-      return `${a} divided into ${b} equal groups is ${+(a / b).toFixed(2)}!`;
+      return `${a} divided by ${b} equals ${+(a / b).toFixed(2)}!`;
     }
   }
-  const tens = t.match(/how many tens (?:are )?in (\d+)/);
-  if (tens) {
-    const n = parseInt(tens[1], 10);
-    return `In ${n}, there are ${Math.floor(n / 10)} full tens!`;
+  // Fractions addition/subtraction (e.g., "1/2 plus 1/4")
+  const frac = t.match(/(\d+)\/(\d+)\s*(plus|add|and|minus|subtract)\s*(\d+)\/(\d+)/);
+  if (frac) {
+    const n1 = parseInt(frac[1]), d1 = parseInt(frac[2]);
+    const op = frac[3];
+    const n2 = parseInt(frac[4]), d2 = parseInt(frac[5]);
+    const lcm = d1 * d2 / gcd(d1, d2);
+    const nn1 = n1 * (lcm / d1);
+    const nn2 = n2 * (lcm / d2);
+    const resultNum = op.startsWith('m') ? nn1 - nn2 : nn1 + nn2;
+    const g = gcd(resultNum, lcm);
+    const finalNum = resultNum / g;
+    const finalDen = lcm / g;
+    return `When we ${op.startsWith('m') ? 'subtract' : 'add'} ${n1}/${d1} ${op} ${n2}/${d2}, we first find a common denominator ${lcm}, then ${op.startsWith('m') ? 'subtract' : 'add'} the numerators to get ${resultNum}/${lcm}, which simplifies to ${finalNum}/${finalDen}.`;
+  }
+  // Place value queries
+  const place = t.match(/value of the (\d+) in (\d+)/);
+  if (place) {
+    const digit = parseInt(place[1]);
+    const num = parseInt(place[2]);
+    const str = num.toString().padStart(digit, '0');
+    const idx = str.length - digit;
+    const val = parseInt(str[idx]) * Math.pow(10, digit - 1);
+    return `In ${num}, the ${digit}${digit===1?'st':digit===2?'nd':digit===3?'rd':'th'} digit is ${str[idx]}, which is worth ${val}.`;
+  }
+  // Time conversion (e.g., "what time is 2 hours and 30 minutes?")
+  const time = t.match(/(\d+)\s*hours?\s*and\s*(\d+)\s*minutes?/);
+  if (time) {
+    const hrs = parseInt(time[1]), mins = parseInt(time[2]);
+    const total = (hrs % 12) * 60 + mins;
+    const hourHand = Math.floor(total / 60) % 12 || 12;
+    const minuteHand = total % 60;
+    return `${hrs} hour${hrs===1?'':'s'} and ${mins} minute${mins===1?'':'s'} is ${hourHand}:${minuteHand.toString().padStart(2, '0')} on the clock.`;
+  }
+  // Money change (e.g., "I have a dollar and I spent 75 cents, how much left?")
+  const money = t.match(/(\d+)\s*dollar[s]?\s*and\s*(\d+)\s*cents?\s*spent\s*(\d+)\s*cents?/);
+  if (money) {
+    const dollars = parseInt(money[1]);
+    const startCents = parseInt(money[2]);
+    const spent = parseInt(money[3]);
+    const totalCents = dollars * 100 + startCents - spent;
+    const leftD = Math.floor(totalCents / 100);
+    const leftC = totalCents % 100;
+    return `You started with $${dollars}.${String(startCents).padStart(2, '0')} and spent ${spent} cents, so you have $${leftD}.${String(leftC).padStart(2, '0')} left.`;
+  }
+  // Simple counting sequences (e.g., "count by 3s up to 12")
+  const count = t.match(/count by (\d+)s? up to (\d+)/);
+  if (count) {
+    const step = parseInt(count[1]);
+    const limit = parseInt(count[2]);
+    const seq = [];
+    for (let i = step; i <= limit; i += step) seq.push(i);
+    return `Counting by ${step}s up to ${limit}: ${seq.join(', ')}.`;
+  }
+  // How many tens, hundreds, etc.
+  const mult = t.match(/how many (tens|hundreds|ones) (?:are )?in (\d+)/);
+  if (mult) {
+    const kind = mult[1];
+    const num = parseInt(mult[2]);
+    const divisor = kind === 'tens' ? 10 : kind === 'hundreds' ? 100 : 1;
+    return `There are ${Math.floor(num / divisor)} full ${kind} in ${num}.`;
   }
   return null;
 }
+
+function gcd(a, b) { while (b) { const t = b; b = a % b; a = t; } return a; }
 
 async function handleConversation(rawText) {
   lastActivity = Date.now();
