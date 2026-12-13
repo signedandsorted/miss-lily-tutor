@@ -107,6 +107,7 @@
     flex-wrap: wrap;
     margin-top: 12px;
   }
+  .mic-meter .fill { transition: width 0.1s linear; }
   .ask-row {
     display: flex;
     gap: 8px;
@@ -496,7 +497,17 @@
     <div class="speech-bubble">
       <div class="speech-text" id="speechText">Hi Yasmine! I'm Miss Lily. Ready to do some fun math together? Tap a topic or talk to me!</div>
       <div class="controls">
-        <!-- TODO: Add microphone panel with micStatus, micMeterBar, micDevice, micTestBtn as per handover spec -->
+        <!-- Microphone panel -->
+        <div id="micPanel" style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+          <span id="micStatus" style="font-size:0.9rem;">Mic: idle</span>
+          <div id="micMeterBar" class="mic-meter" style="width:120px; height:8px; background:#ddd; position:relative; border-radius:4px; overflow:hidden;">
+            <div class="fill" style="height:100%; width:0%; background:#4CAF50;"></div>
+          </div>
+          <select id="micDeviceSelect" style="font-size:0.9rem; padding:2px;">
+            <option value="default">Default mic</option>
+          </select>
+          <button class="btn-secondary" id="micTestBtn" style="font-size:0.8rem; padding:4px 6px;">Test 🎤</button>
+        </div>
         <button class="btn-primary" id="micBtn" onclick="startListening()">🎤 Talk to Miss Lily</button>
         <button class="btn-secondary" onclick="speakText()">🔊 Hear again</button>
         <button class="btn-warning" onclick="nextProblem()">➡️ Next question</button>
@@ -1613,9 +1624,108 @@ function startListening() {
     recognition.start();
     isListening = true;
     document.getElementById('micBtn').classList.add('btn-listening');
+    // Ensure AudioContext is resumed on user gesture (tablet-safe)
+    if (audioContext && audioContext.state === 'suspended') {
+      audioContext.resume();
+    }
     document.getElementById('status').textContent = 'Listening... talk to Miss Lily!';
   }
 }
+
+// ==== Microphone Panel Logic ==== //
+let audioContext = null;
+let analyser = null;
+let micStream = null;
+let meterAnimId = null;
+
+function initMicPanel() {
+  const statusEl = document.getElementById('micStatus');
+  const meterBar = document.querySelector('#micMeterBar .fill');
+  const deviceSelect = document.getElementById('micDeviceSelect');
+  const testBtn = document.getElementById('micTestBtn');
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.textContent = 'Mic: unsupported browser';
+    return;
+  }
+
+  // Populate device list
+  navigator.mediaDevices.enumerateDevices().then(devs => {
+    const audioInputs = devs.filter(d => d.kind === 'audioinput');
+    deviceSelect.innerHTML = '';
+    audioInputs.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d.deviceId;
+      opt.textContent = d.label || `Mic ${deviceSelect.length + 1}`;
+      deviceSelect.appendChild(opt);
+    });
+  }).catch(() => {
+    // ignore errors
+  });
+
+  function startMic(deviceId) {
+    const constraints = { audio: deviceId && deviceId !== 'default' ? { deviceId: { exact: deviceId } } : true };
+    navigator.mediaDevices.getUserMedia(constraints).then(stream => {
+      micStream = stream;
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioContext.createMediaStreamSource(stream);
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      statusEl.textContent = 'Mic: listening';
+      updateMeter();
+    }).catch(err => {
+      console.error(err);
+      statusEl.textContent = 'Mic: permission denied';
+    });
+  }
+
+  // Initial start with default device
+  startMic();
+
+  deviceSelect.addEventListener('change', e => {
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+    }
+    startMic(e.target.value);
+  });
+
+  testBtn.addEventListener('click', () => {
+    if (!micStream) {
+      statusEl.textContent = 'Mic: not ready';
+      return;
+    }
+    const recorder = new MediaRecorder(micStream);
+    const chunks = [];
+    recorder.ondataavailable = ev => chunks.push(ev.data);
+    recorder.onstop = () => {
+      const blob = new Blob(chunks);
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.play();
+    };
+    recorder.start();
+    setTimeout(() => recorder.stop(), 3000);
+    statusEl.textContent = 'Mic: testing...';
+  });
+}
+
+function updateMeter() {
+  const meterBar = document.querySelector('#micMeterBar .fill');
+  if (!analyser) return;
+  const dataArray = new Uint8Array(analyser.frequencyBinCount);
+  const draw = () => {
+    analyser.getByteFrequencyData(dataArray);
+    const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+    const percent = Math.min(100, Math.max(0, (avg / 255) * 100));
+    meterBar.style.width = percent + '%';
+    meterAnimId = requestAnimationFrame(draw);
+  };
+  draw();
+}
+
+// Initialize mic panel when page loads (user gesture will later resume AudioContext)
+document.addEventListener('DOMContentLoaded', initMicPanel);
 
 function askMissLilyText() {
   const inp = document.getElementById('askInput');
