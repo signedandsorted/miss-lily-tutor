@@ -1,0 +1,25 @@
+{
+  "voice": "af_heart",
+  "idle": "videos/idle.mp4",
+  "clips": {
+    "Hi Yasmine! I'm Miss Lily, your math teacher. We can practice measuring, number lines, place value, time, money, shapes, and more. Tap the microphone and tell me what you want to practice today!": "videos/welcome.mp4",
+    "Hi Yasmine! I'm Miss Lily. Ready to do some fun math together? Tap the button and tell me what you'd like to practice!": "videos/greeting.mp4",
+    "It's okay to feel stuck! Let's look at the problem together. Can you tell me what you think the first step is?": "videos/help_stuck.mp4",
+    "I heard you! Try saying \"practice measuring\", \"place value\", \"time\", or \"money\".": "videos/heard_fallback.mp4",
+    "What would you like to practice next?": "videos/next_topic.mp4",
+    "You earned a star!": "videos/earned_star.mp4",
+    "Show me your work on the camera. When you are ready, tap capture.": "videos/camera_ready.mp4",
+    "Camera not available. You can still tell me your answer.": "videos/camera_unavailable.mp4",
+    "I can see your work. Tell me what you got.": "videos/camera_captured.mp4",
+    "Hey Yasmine, eyes on the work please!": "videos/focus_reminder.mp4",
+    "Great job!": "videos/fb_great.mp4",
+    "Not quite.": "videos/fb_not_quite.mp4",
+    "Correct!": "videos/fb_correct.mp4",
+    "Try again.": "videos/fb_try_again.mp4",
+    "Let's practice measuring length! Remember, we use centimeters and inches, and we estimate first.": "videos/intro_measuring.mp4",
+    "Number lines help us see addition and subtraction. Let's jump along the line!": "videos/intro_numberline.mp4",
+    "Bar models help us see the parts and the whole. Let's draw with our minds!": "videos/intro_barmodel.mp4"
+  },
+  "ready_count": 18,
+  "total_count": 50
+}
