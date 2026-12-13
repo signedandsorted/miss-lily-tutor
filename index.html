@@ -478,8 +478,6 @@
 </style>
 </head>
 <body>
-<div class="focus-reminder" id="focusReminder">Hey Yasmine! Eyes on the work please 👀</div>
-
 <div class="container">
   <div class="header">
     <h1>🌟 Yasmine's Math Tutor 🌟</h1>
@@ -493,7 +491,6 @@
   <div class="teacher-section">
     <div class="avatar-stage" id="avatarStage">
       <img src="teacher.jpg" alt="Miss Lily" id="teacherImg">
-      <video id="idleVideo" muted loop playsinline preload="auto" poster="teacher.jpg"></video>
       <video id="talkVideo" playsinline preload="auto" poster="teacher.jpg"></video>
     </div>
     <div class="speech-bubble">
@@ -501,8 +498,8 @@
       <div class="controls">
         <button class="btn-primary" id="micBtn" onclick="startListening()">🎤 Talk to Miss Lily</button>
         <button class="btn-secondary" onclick="speakText()">🔊 Hear again</button>
-        <button class="btn-warning" onclick="startCamera()">📷 Show my work</button>
-        <button class="btn-danger" onclick="focusReminder()">Focus!</button>
+        <button class="btn-warning" onclick="nextProblem()">➡️ Next question</button>
+        <button class="btn-danger" onclick="focusMe()">Focus!</button>
       </div>
       <div class="ask-row">
         <input type="text" id="askInput" placeholder="Ask Miss Lily anything (e.g. 'What is 14 + 9?' or 'Give me a hint')" onkeydown="if(event.key==='Enter') askMissLilyText()">
@@ -511,10 +508,9 @@
       <div class="status" id="status"></div>
     </div>
   </div>
-
   <div class="lesson-area">
     <div class="topics" id="topicMenu">
-      <button class="topic-btn" onclick="startTopic('measuring')">📏 Measuring Length</button>
+      <button class="topic-btn" onclick="startTopic('measuring')">📏 Measuring</button>
       <button class="topic-btn" onclick="startTopic('numberline')">🔢 Number Lines</button>
       <button class="topic-btn" onclick="startTopic('barmodel')">📊 Bar Models</button>
       <button class="topic-btn" onclick="startTopic('addsub')">➕➖ Add & Subtract</button>
@@ -524,24 +520,13 @@
       <button class="topic-btn" onclick="startTopic('money')">💰 Money</button>
       <button class="topic-btn" onclick="startTopic('shapes')">🔷 Shapes</button>
       <button class="topic-btn" onclick="startTopic('skipcount')">⏭️ Skip Counting</button>
+      <button class="topic-btn" onclick="startTopic('fractions')">🍕 Fractions</button>
+      <button class="topic-btn" onclick="startTopic('data')">📊 Data & Graphs</button>
     </div>
     <div id="problemArea" class="hidden"></div>
     <div class="progress" id="progressStars"></div>
   </div>
-
-  <div class="camera-section hidden" id="cameraSection">
-    <h3>Show Miss Lily your work!</h3>
-    <video id="video" autoplay playsinline style="max-width:400px;"></video>
-    <canvas id="canvas" class="hidden"></canvas>
-    <div>
-      <button class="btn-primary" onclick="captureWork()">📸 Capture my work</button>
-      <button class="btn-secondary" onclick="stopCamera()">Done</button>
-    </div>
-    <img id="workPreview" class="work-preview hidden" alt="Your work">
-    <div id="workFeedback"></div>
-  </div>
 </div>
-
 <script>
 // Optional live-streaming & LLM chat hooks (see LIVE_STREAMING_SIMLI.md)
 const LIVE_AVATAR_CONFIG = {
@@ -1142,6 +1127,8 @@ function speakText() {
   audioBanner.style.display = 'none';
   speak(document.getElementById('speechText').textContent);
 }
+function speakText() { speak(document.getElementById('speechText').textContent); }
+function focusMe() { speak('Hey Yasmine! Eyes on the work please. You can do this!'); }
 
 // Drawing Canvas Setup (Apple Pencil / Stylus / Touch / Mouse)
 function initDrawingCanvas() {
@@ -1448,7 +1435,8 @@ function replaySteps() {
 
 // Topic & Problem Flow
 function startTopic(topic) {
-  lastActivity = Date.now();
+  currentTopic = topic;
+  problemIndex = 0;
   const list = problems[topic];
   if (!list) return;
   currentTopic = topic;
@@ -1456,6 +1444,15 @@ function startTopic(topic) {
   currentProblem = list[currentProblemIdx];
   document.getElementById('topicMenu').classList.add('hidden');
   document.getElementById('problemArea').classList.remove('hidden');
+  speak(intros[topic] || "Let's practice!");
+  setTimeout(function() { renderProblem(); speak(currentProblem.q); }, 1600);
+}
+
+function nextProblem() {
+  if (!currentTopic) { speak('Pick a purple topic first!'); return; }
+  problemIndex++;
+  const list = problems[currentTopic];
+  currentProblem = list[problemIndex % list.length];
   renderProblem();
   const intro = TOPIC_INTROS[topic] || "Let's practice!";
   // Speak topic intro AND read the question out loud automatically!
@@ -1475,7 +1472,6 @@ function nextProblem() {
 }
 
 function renderProblem() {
-  const area = document.getElementById('problemArea');
   const p = currentProblem;
   const topicLabel = TOPIC_NAMES[currentTopic] || 'Math Practice';
   let answerUI = '';
@@ -1539,10 +1535,7 @@ function giveHint() {
 function selectOption(idx) {
   lastActivity = Date.now();
   const p = currentProblem;
-  const options = document.querySelectorAll('.option');
-  options.forEach((opt, i) => {
-    opt.classList.remove('selected', 'correct', 'wrong');
-    if (i === idx) opt.classList.add('selected');
+  document.querySelectorAll('.option').forEach(function(opt, i) {
     if (i === p.answer) opt.classList.add('correct');
     else if (i === idx) opt.classList.add('wrong');
   });
@@ -1578,15 +1571,14 @@ function showTopics() {
   currentProblem = null;
   document.getElementById('problemArea').classList.add('hidden');
   document.getElementById('topicMenu').classList.remove('hidden');
-  speak('What would you like to practice next?');
+  currentTopic = null;
+  speak('What would you like to practice next, Yasmine?');
 }
 
 function updateStars() {
   const el = document.getElementById('progressStars');
   el.innerHTML = '';
-  for (let i = 0; i < 10; i++) {
-    el.innerHTML += '<span class="star ' + (i < stars ? 'earned' : '') + '">⭐</span>';
-  }
+  for (let i = 0; i < 12; i++) el.innerHTML += '<span class="star ' + (i < stars ? 'earned' : '') + '">⭐</span>';
 }
 
 // Conversational Voice & Text Tutor
