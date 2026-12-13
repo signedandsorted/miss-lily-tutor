@@ -476,6 +476,234 @@
     .avatar-stage { width: 150px; height: 150px; }
     .canvas-wrap { height: 220px; }
   }
+
+  /* ==== Miss Lily Games (Part C) ==== */
+  .ml-games {
+    background: linear-gradient(135deg, #fff9e6, #ffe8f0);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 16px 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .ml-games h2 { margin: 0 0 8px 0; text-align: center; color: #6b46c1; }
+  .ml-games-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .ml-stars-header { font-size: 1.4rem; font-weight: bold; color: #d69e2e; }
+  .ml-games-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .ml-game-btn {
+    min-width: 140px;
+    min-height: 64px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 18px;
+    color: #fff;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+    transition: transform 0.1s;
+  }
+  .ml-game-btn:active { transform: scale(0.96); }
+  .ml-g1 { background: #ed8936; }
+  .ml-g2 { background: #38b2ac; }
+  .ml-g3 { background: #e53e3e; }
+  .ml-g4 { background: #805ad5; }
+  .ml-g5 { background: #d69e2e; }
+  .ml-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  .ml-card-win { background: #fffbea; }
+  .ml-card h3 { color: #6b46c1; margin: 6px 0; }
+  .ml-card h4 { color: #805ad5; margin: 10px 0 4px 0; }
+  .ml-hud {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #4a5568;
+    margin-bottom: 8px;
+  }
+  .ml-question {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #1a365d;
+    margin: 12px 0;
+    min-height: 44px;
+  }
+  .ml-options { display: flex; flex-direction: column; gap: 10px; }
+  .ml-options .ml-btn-option { text-align: left; }
+  .ml-numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  .ml-numpad-key {
+    min-height: 56px;
+    font-size: 1.4rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    background: #edf2f7;
+    color: #1a365d;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ml-numpad-key:active { background: #cbd5e0; }
+  .ml-numpad-key.ml-key-ok { background: #48bb78; color: #fff; }
+  .ml-entry {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #2b6cb0;
+    min-height: 48px;
+    background: #ebf8ff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px auto;
+    max-width: 260px;
+  }
+  .ml-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+    margin: 4px;
+  }
+  .ml-btn-back { background: #cbd5e0; color: #1a365d; }
+  .ml-btn-primary { background: #805ad5; color: #fff; min-width: 160px; min-height: 52px; }
+  .ml-btn-option {
+    background: #4299e1;
+    color: #fff;
+    min-height: 56px;
+    font-size: 1.15rem;
+    text-align: left;
+  }
+  .ml-btn-hear { background: #f6ad55; color: #fff; min-height: 52px; }
+  .ml-btn-clear { background: #feb2b2; color: #742a2a; }
+  .ml-big { font-size: 1.5rem; font-weight: bold; color: #2f855a; margin: 8px 0; }
+  .ml-match-board {
+    display: flex;
+    justify-content: space-around;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ml-match-col { display: flex; flex-direction: column; gap: 10px; min-width: 130px; }
+  .ml-tile {
+    background: #bee3f8;
+    color: #1a365d;
+    border-radius: 12px;
+    min-height: 56px;
+    min-width: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  .ml-tile-sel { background: #f6e05e; outline: 3px solid #d69e2e; }
+  .ml-tile-done { background: #c6f6d5; }
+  .ml-tile-drag { z-index: 100; opacity: 0.85; transform: translate(-50%, -50%); }
+  .ml-tile-shake { animation: ml-shake 0.4s; }
+  @keyframes ml-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
+  .ml-track {
+    position: relative;
+    height: 60px;
+    margin: 12px 0 4px 0;
+    background: #f0fff4;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .ml-track-line {
+    position: absolute;
+    top: 26px;
+    left: 4px;
+    right: 4px;
+    border-top: 4px dashed #a0aec0;
+  }
+  .ml-racer {
+    position: absolute;
+    top: 6px;
+    left: 0;
+    font-size: 2rem;
+    transition: left 0.3s ease;
+  }
+  .ml-flag { position: absolute; top: 8px; right: 4px; font-size: 1.8rem; }
+  .ml-slots { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+  .ml-slot {
+    min-width: 52px;
+    min-height: 56px;
+    border-bottom: 4px solid #805ad5;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #553c9a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ml-slot-bad { color: #e53e3e; border-bottom-color: #e53e3e; }
+  .ml-tiles { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .ml-letter {
+    min-width: 56px;
+    min-height: 56px;
+    font-size: 1.6rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    background: #d6bcfa;
+    color: #44337a;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ml-letter:active { background: #b794f4; }
+  .ml-badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .ml-badge {
+    background: #fefcbf;
+    border: 2px solid #d69e2e;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-weight: bold;
+    color: #744210;
+  }
+  .ml-badge-locked { background: #edf2f7; border-color: #a0aec0; color: #718096; }
+  .ml-map { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin: 8px 0; font-size: 1.8rem; }
+  .ml-map-node { filter: grayscale(1); opacity: 0.6; }
+  .ml-map-node.ml-node-on { filter: none; opacity: 1; }
+  .ml-note { color: #4a5568; font-size: 0.95rem; margin-bottom: 8px; }
+
+
 </style>
 </head>
 <body>
@@ -535,6 +763,21 @@
       <button class="topic-btn" onclick="startTopic('fractions')">🍕 Fractions</button>
       <button class="topic-btn" onclick="startTopic('data')">📊 Data & Graphs</button>
     </div>
+    <div class="ml-games">
+      <div class="ml-games-bar">
+        <h2>🎮 Miss Lily's Games</h2>
+        <div class="ml-stars-header" id="mlStarsHeader">⭐ 0</div>
+      </div>
+      <div class="ml-games-menu">
+        <button class="ml-game-btn ml-g1" onclick="startQuizQuest()">🗺️ Quiz Quest</button>
+        <button class="ml-game-btn ml-g2" onclick="startMatchIt()">🧩 Match It</button>
+        <button class="ml-game-btn ml-g3" onclick="startMathRace()">🏁 Math Race</button>
+        <button class="ml-game-btn ml-g4" onclick="startWordBuilder()">🐝 Word Builder</button>
+        <button class="ml-game-btn ml-g5" onclick="showRewards()">⭐ Rewards</button>
+      </div>
+      <div id="mlGameArea"></div>
+    </div>
+
     <div id="problemArea" class="hidden"></div>
     <div class="progress" id="progressStars"></div>
   </div>
@@ -4670,6 +4913,585 @@ loadClipManifest().then(() => {
     speak("Hi Yasmine! I'm Miss Lily, your math teacher. We can practice measuring, number lines, place value, time, money, shapes, and more. Tap the microphone and tell me what you want to practice today!");
   }, 600);
 });
+</script>
+<script>
+
+// ==== Miss Lily Games (Part C) ====
+// Self-contained games area: Quiz Quest, Match It, Math Race, Word Builder, Rewards.
+// Uses the existing question bank (problems), speechSynthesis, Web Audio, localStorage.
+
+// ---- Rewards (stars, badges, progress map; saved in localStorage) ----
+const MLT_RW_KEY = 'mlt_rewards_v1';
+const MLT_NODE_THRESH = [0, 5, 10, 20, 35, 50, 70, 90, 120, 150];
+const MLT_BADGES = [
+  { id: 'quiz_win', label: 'Quiz Champion 🏆' },
+  { id: 'match_win', label: 'Match Master 🧩' },
+  { id: 'race_win', label: 'Race Rocket 🚀' },
+  { id: 'words_win', label: 'Word Wizard 🐝' },
+  { id: 'streak5', label: 'Streak Star 🔥' },
+  { id: 'star50', label: 'Fifty Stars ⭐' }
+];
+const RW = { stars: 0, badges: [], nodes: 1 };
+function mlLoadRW() {
+  try {
+    const s = JSON.parse(localStorage.getItem(MLT_RW_KEY));
+    if (s) { RW.stars = s.stars || 0; RW.badges = s.badges || []; RW.nodes = s.nodes || 1; }
+  } catch (e) { /* first visit */ }
+  if (RW.nodes < 1) RW.nodes = 1;
+}
+function mlSaveRW() { try { localStorage.setItem(MLT_RW_KEY, JSON.stringify(RW)); } catch (e) {} }
+function mlUnlockedNodes() {
+  let n = 1;
+  for (let i = 1; i < MLT_NODE_THRESH.length; i++) if (RW.stars >= MLT_NODE_THRESH[i]) n = i + 1;
+  return n;
+}
+function mlAwardStars(n) {
+  RW.stars += n;
+  const before = RW.nodes;
+  RW.nodes = mlUnlockedNodes();
+  if (RW.nodes > before) mlSpeak('Wow! You unlocked a new star on your adventure map! Great job!');
+  if (RW.stars >= 50) mlGrantBadge('star50');
+  mlSaveRW();
+  mlRenderStarsHeader();
+}
+function mlGrantBadge(id) {
+  if (!RW.badges.includes(id)) {
+    const b = MLT_BADGES.find(x => x.id === id);
+    RW.badges.push(id);
+    mlSaveRW();
+    if (b) mlSpeak('You earned a new badge: ' + b.label + '!');
+  }
+}
+function mlRenderStarsHeader() {
+  const el = document.getElementById('mlStarsHeader');
+  if (el) el.textContent = '⭐ ' + RW.stars;
+}
+
+// ---- Shared helpers ----
+function mlSpeak(text) {
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.95; u.pitch = 1.1; u.lang = 'en-US';
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch (e) { /* speech unavailable */ }
+}
+let mlAudioCtx = null;
+function mlEnsureAudio() {
+  if (!mlAudioCtx) { try { mlAudioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (mlAudioCtx.state === 'suspended') mlAudioCtx.resume();
+  return mlAudioCtx;
+}
+function mlTone(freq, dur, delay, type, vol) {
+  const ac = mlEnsureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  o.connect(g); g.connect(ac.destination);
+  const t = ac.currentTime + (delay || 0);
+  g.gain.setValueAtTime(vol || 0.15, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function mlSfxCorrect() { mlTone(523, 0.12, 0); mlTone(784, 0.15, 0.12); }
+function mlSfxWrong() { mlTone(196, 0.25, 0, 'square', 0.08); }
+function mlSfxWin() { [523, 659, 784, 1047].forEach((f, i) => mlTone(f, 0.18, i * 0.12)); }
+function mlConfetti() {
+  const c = document.createElement('canvas');
+  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+  document.body.appendChild(c);
+  const ctx = c.getContext('2d');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  const colors = ['#e53e3e', '#f6ad55', '#f6e05e', '#68d391', '#63b3ed', '#b794f4', '#f687b3'];
+  const parts = [];
+  for (let i = 0; i < 130; i++) {
+    parts.push({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.3,
+      w: 6 + Math.random() * 8, h: 8 + Math.random() * 8,
+      vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 4,
+      rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+      color: colors[i % colors.length] });
+  }
+  const t0 = performance.now();
+  (function draw(t) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    if (t - t0 < 3000) requestAnimationFrame(draw); else c.remove();
+  })(t0);
+}
+function mlShuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function mlAllQuestions() {
+  const out = [];
+  for (const t of Object.keys(problems)) for (const q of problems[t] || []) out.push(q);
+  return out;
+}
+function mlGameArea() { return document.getElementById('mlGameArea'); }
+function mlBackButton(fn) {
+  const b = document.createElement('button');
+  b.className = 'ml-btn ml-btn-back';
+  b.textContent = '🏠 Games menu';
+  b.onclick = fn;
+  return b;
+}
+function mlNumberPad(onDigit, onBack, onOk, okLabel) {
+  const pad = document.createElement('div');
+  pad.className = 'ml-numpad';
+  ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'ml-numpad-key' + (k === '✓' ? ' ml-key-ok' : '');
+    b.textContent = k === '✓' ? (okLabel || '✓') : k;
+    b.onclick = () => { if (k === '⌫') onBack(); else if (k === '✓') onOk(); else onDigit(k); };
+    pad.appendChild(b);
+  });
+  return pad;
+}
+
+// ---- 1. Quiz Quest: timed quiz rounds, points, streaks, lives, sounds, confetti ----
+const QQ = { timer: null, timeLeft: 0, qIdx: 0, questions: [], score: 0, streak: 0, lives: 3, entry: '', active: false };
+function startQuizQuest() {
+  mlEnsureAudio();
+  QQ.questions = mlShuffle(mlAllQuestions()).slice(0, 10);
+  QQ.qIdx = 0; QQ.score = 0; QQ.streak = 0; QQ.lives = 3; QQ.active = true; QQ.entry = '';
+  mlSpeak('Quiz Quest! Answer 10 questions before time runs out. Watch your lives, and build a streak!');
+  qqRender();
+}
+function qqRender() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  if (QQ.qIdx >= QQ.questions.length) { return qqFinish(true); }
+  const q = QQ.questions[QQ.qIdx];
+  const card = document.createElement('div'); card.className = 'ml-card';
+  card.appendChild(mlBackButton(startQuizQuestMenu));
+  const hud = document.createElement('div'); hud.className = 'ml-hud';
+  hud.innerHTML = '<span>❤️'.repeat(Math.max(0, QQ.lives)) + '</span><span>🔥 ' + QQ.streak + '</span><span>⭐ ' + QQ.score + '</span><span id="qqTimer">⏳ 20</span>';
+  card.appendChild(hud);
+  const h = document.createElement('h3'); h.textContent = '🗺️ Quiz Quest — Question ' + (QQ.qIdx + 1) + ' of ' + QQ.questions.length;
+  card.appendChild(h);
+  const p = document.createElement('div'); p.className = 'ml-question'; p.textContent = q.q; card.appendChild(p);
+  if (q.type === 'choice') {
+    const opts = document.createElement('div'); opts.className = 'ml-options';
+    q.options.forEach((opt, i) => {
+      const b = document.createElement('button'); b.className = 'ml-btn ml-btn-option';
+      b.textContent = opt;
+      b.onclick = () => qqAnswer(String(q.answer) === String(i), q, opt);
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+  } else {
+    QQ.entry = '';
+    const out = document.createElement('div'); out.className = 'ml-entry'; out.id = 'qqEntry'; out.textContent = '?';
+    card.appendChild(out);
+    card.appendChild(mlNumberPad(
+      d => { QQ.entry = (QQ.entry + d).slice(0, 6); out.textContent = QQ.entry; },
+      () => { QQ.entry = QQ.entry.slice(0, -1); out.textContent = QQ.entry || '?'; },
+      () => qqAnswer(String(q.answer) === QQ.entry, q, QQ.entry)
+    ));
+  }
+  area.appendChild(card);
+  qqStartTimer(20);
+}
+function qqStartTimer(sec) {
+  clearInterval(QQ.timer);
+  QQ.timeLeft = sec;
+  const el = () => document.getElementById('qqTimer');
+  if (el()) el().textContent = '⏳ ' + QQ.timeLeft;
+  QQ.timer = setInterval(() => {
+    QQ.timeLeft--;
+    if (el()) el().textContent = '⏳ ' + QQ.timeLeft;
+    if (QQ.timeLeft <= 0) { clearInterval(QQ.timer); qqAnswer(false, null, 'timeout'); }
+  }, 1000);
+}
+function qqAnswer(correct, q, given) {
+  if (!QQ.active) return;
+  clearInterval(QQ.timer);
+  const area = mlGameArea();
+  if (correct) {
+    QQ.score += 10 + Math.max(0, QQ.timeLeft);
+    QQ.streak++;
+    mlSfxCorrect();
+    if (QQ.streak > 0 && QQ.streak % 3 === 0) { mlSpeak('Streak of ' + QQ.streak + '! You are on fire!'); mlGrantBadge('streak5'); QQ.score += 5; }
+    if (q && q.explain) mlSpeak('Correct! ' + q.explain);
+  } else {
+    QQ.lives--; QQ.streak = 0;
+    mlSfxWrong();
+    mlSpeak(q ? 'Not quite. The answer is ' + q.answer + '. ' + (q.explain || '') : 'Time is up!');
+    if (QQ.lives <= 0) { QQ.active = false; return qqFinish(false); }
+  }
+  QQ.qIdx++;
+  setTimeout(qqRender, correct ? 600 : 1400);
+}
+function qqFinish(won) {
+  const stars = won ? Math.max(3, Math.round(QQ.score / 12)) : 1;
+  mlAwardStars(stars);
+  if (won) { mlSfxWin(); mlConfetti(); mlGrantBadge('quiz_win'); mlSpeak('Quiz Quest complete! You scored ' + QQ.score + ' points and earned ' + stars + ' stars!'); }
+  else mlSpeak('Good try! You earned ' + stars + ' star. Play again to keep going!');
+  const area = mlGameArea();
+  area.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'ml-card ml-card-win';
+  card.innerHTML = '<h3>' + (won ? '🏆 Quiz Quest Complete!' : '💪 Good Try!') + '</h3><div class="ml-big">Score: ' + QQ.score + '</div><div class="ml-big">⭐ +' + stars + '</div>';
+  const again = document.createElement('button'); again.className = 'ml-btn ml-btn-primary'; again.textContent = '🔁 Play again';
+  again.onclick = startQuizQuest;
+  card.appendChild(again);
+  card.appendChild(mlBackButton(startQuizQuestMenu));
+  area.appendChild(card);
+}
+function startQuizQuestMenu() { clearInterval(QQ.timer); QQ.active = false; mlShowGamesMenu(); }
+
+// ---- 2. Match It: touch-friendly drag-and-drop (plus tap-tap) matching ----
+const MI = { pairs: [], left: [], right: [], selLeft: null, matched: 0, timer: null, seconds: 0, active: false };
+function startMatchIt() {
+  mlEnsureAudio();
+  const ops = [];
+  while (ops.length < 6) {
+    const a = 2 + Math.floor(Math.random() * 10), b = 1 + Math.floor(Math.random() * 10);
+    const sum = a + b;
+    if (!ops.some(o => o.sum === sum)) ops.push({ a, b, sum });
+  }
+  MI.pairs = ops; MI.left = mlShuffle(ops); MI.right = mlShuffle(ops);
+  MI.selLeft = null; MI.matched = 0; MI.seconds = 0; MI.active = true;
+  mlSpeak('Match It! Drag each sum onto its answer. You can also tap a sum, then tap its answer!');
+  miRender();
+  clearInterval(MI.timer);
+  MI.timer = setInterval(() => { MI.seconds++; const el = document.getElementById('miTimer'); if (el) el.textContent = '⏱️ ' + MI.seconds + 's'; }, 1000);
+}
+function miRender() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'ml-card';
+  card.appendChild(mlBackButton(miQuit));
+  const h = document.createElement('h3'); h.textContent = '🧩 Match It'; card.appendChild(h);
+  const hud = document.createElement('div'); hud.className = 'ml-hud';
+  hud.innerHTML = '<span id="miTimer">⏱️ 0s</span><span>✅ ' + MI.matched + ' / ' + MI.pairs.length + '</span>';
+  card.appendChild(hud);
+  const board = document.createElement('div'); board.className = 'ml-match-board';
+  const colL = document.createElement('div'); colL.className = 'ml-match-col';
+  const colR = document.createElement('div'); colR.className = 'ml-match-col';
+  MI.left.forEach(o => colL.appendChild(miTile(o, 'sum')));
+  MI.right.forEach(o => colR.appendChild(miTile(o, 'ans')));
+  board.appendChild(colL); board.appendChild(colR);
+  card.appendChild(board);
+  area.appendChild(card);
+}
+function miTile(o, kind) {
+  const t = document.createElement('div');
+  t.className = 'ml-tile' + (o.done ? ' ml-tile-done' : '');
+  t.textContent = kind === 'sum' ? (o.a + ' + ' + o.b) : String(o.sum);
+  t.dataset.sum = String(o.sum);
+  if (o.done) { t.style.opacity = '0.45'; return t; }
+  // tap-tap matching
+  t.onclick = () => {
+    if (o.done) return;
+    if (kind === 'sum') {
+      if (MI.selLeft) MI.selLeft.classList.remove('ml-tile-sel');
+      MI.selLeft = t; t.classList.add('ml-tile-sel');
+    } else if (MI.selLeft) {
+      miTryMatch(MI.selLeft, t);
+      MI.selLeft = null;
+    }
+  };
+  // pointer drag-and-drop (touch + mouse)
+  let drag = null;
+  t.addEventListener('pointerdown', e => {
+    if (o.done) return;
+    if (kind === 'ans') return; // answers are drop targets
+    drag = t.cloneNode(true);
+    drag.className = 'ml-tile ml-tile-drag';
+    drag.style.position = 'fixed'; drag.style.left = e.clientX + 'px'; drag.style.top = e.clientY + 'px';
+    drag.style.pointerEvents = 'none';
+    document.body.appendChild(drag);
+    t.setPointerCapture(e.pointerId);
+  });
+  t.addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.style.left = e.clientX + 'px'; drag.style.top = e.clientY + 'px';
+  });
+  t.addEventListener('pointerup', e => {
+    if (!drag) return;
+    drag.remove(); drag = null;
+    const target = document.elementFromPoint(e.clientX, e.clientY);
+    const drop = target && target.closest ? target.closest('.ml-tile') : null;
+    if (drop && drop !== t && drop.dataset.sum) miTryMatch(t, drop);
+  });
+  t.addEventListener('pointercancel', () => { if (drag) { drag.remove(); drag = null; } });
+  return t;
+}
+function miTryMatch(sumTile, ansTile) {
+  if (sumTile.dataset.sum === ansTile.dataset.sum) {
+    const o = MI.pairs.find(p => String(p.sum) === sumTile.dataset.sum);
+    if (o) o.done = true;
+    MI.matched++;
+    mlSfxCorrect();
+    sumTile.classList.remove('ml-tile-sel');
+    sumTile.classList.add('ml-tile-done'); sumTile.style.opacity = '0.45';
+    ansTile.classList.add('ml-tile-done'); ansTile.style.opacity = '0.45';
+    sumTile.onclick = null; ansTile.onclick = null;
+    const hud = document.querySelector('.ml-hud span:last-child');
+    if (hud) hud.textContent = '✅ ' + MI.matched + ' / ' + MI.pairs.length;
+    if (MI.matched === MI.pairs.length) miFinish();
+  } else {
+    mlSfxWrong();
+    sumTile.classList.remove('ml-tile-sel');
+    sumTile.classList.add('ml-tile-shake'); ansTile.classList.add('ml-tile-shake');
+    setTimeout(() => { sumTile.classList.remove('ml-tile-shake'); ansTile.classList.remove('ml-tile-shake'); }, 400);
+  }
+}
+function miFinish() {
+  clearInterval(MI.timer);
+  const stars = MI.seconds <= 30 ? 5 : (MI.seconds <= 60 ? 3 : 2);
+  mlAwardStars(stars);
+  mlSfxWin(); mlConfetti(); mlGrantBadge('match_win');
+  mlSpeak('All matched in ' + MI.seconds + ' seconds! You earned ' + stars + ' stars!');
+  const area = mlGameArea();
+  area.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'ml-card ml-card-win';
+  card.innerHTML = '<h3>🧩 All Matched!</h3><div class="ml-big">⏱️ ' + MI.seconds + ' seconds</div><div class="ml-big">⭐ +' + stars + '</div>';
+  const again = document.createElement('button'); again.className = 'ml-btn ml-btn-primary'; again.textContent = '🔁 Play again';
+  again.onclick = startMatchIt;
+  card.appendChild(again);
+  card.appendChild(mlBackButton(miQuit));
+  area.appendChild(card);
+}
+function miQuit() { clearInterval(MI.timer); MI.active = false; mlShowGamesMenu(); }
+
+// ---- 3. Math Race: race-the-clock with a moving racer ----
+const MR = { timer: null, timeLeft: 60, pos: 0, goal: 10, q: null, entry: '', active: false, correct: 0 };
+function startMathRace() {
+  mlEnsureAudio();
+  MR.timeLeft = 60; MR.pos = 0; MR.correct = 0; MR.entry = ''; MR.active = true;
+  mlSpeak('Math Race! Answer as fast as you can. Each correct answer moves your racer to the finish line!');
+  mrRender();
+  clearInterval(MR.timer);
+  MR.timer = setInterval(() => {
+    MR.timeLeft--;
+    const el = document.getElementById('mrTimer'); if (el) el.textContent = '⏳ ' + MR.timeLeft;
+    if (MR.timeLeft <= 0) { clearInterval(MR.timer); mrFinish(MR.pos >= MR.goal); }
+  }, 1000);
+}
+function mrNextQuestion() {
+  const a = 2 + Math.floor(Math.random() * 12), b = 1 + Math.floor(Math.random() * 9);
+  const plus = Math.random() < 0.6;
+  MR.q = plus ? { text: a + ' + ' + b + ' = ?', ans: a + b } : { text: Math.max(a, b) + ' − ' + Math.min(a, b) + ' = ?', ans: Math.max(a, b) - Math.min(a, b) };
+  MR.entry = '';
+  const el = document.getElementById('mrQuestion'); if (el) el.textContent = MR.q.text;
+  const out = document.getElementById('mrEntry'); if (out) out.textContent = '?';
+}
+function mrRender() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'ml-card';
+  card.appendChild(mlBackButton(mrQuit));
+  const h = document.createElement('h3'); h.textContent = '🏁 Math Race'; card.appendChild(h);
+  const hud = document.createElement('div'); hud.className = 'ml-hud';
+  hud.innerHTML = '<span id="mrTimer">⏳ 60</span><span>✅ ' + MR.correct + '</span>';
+  card.appendChild(hud);
+  const track = document.createElement('div'); track.className = 'ml-track';
+  track.innerHTML = '<div class="ml-track-line"></div><div class="ml-racer" id="mrRacer">🛴</div><div class="ml-flag">🏁</div>';
+  card.appendChild(track);
+  const q = document.createElement('div'); q.className = 'ml-question'; q.id = 'mrQuestion';
+  card.appendChild(q);
+  const out = document.createElement('div'); out.className = 'ml-entry'; out.id = 'mrEntry'; out.textContent = '?';
+  card.appendChild(out);
+  card.appendChild(mlNumberPad(
+    d => { MR.entry = (MR.entry + d).slice(0, 4); out.textContent = MR.entry; },
+    () => { MR.entry = MR.entry.slice(0, -1); out.textContent = MR.entry || '?'; },
+    () => mrCheck()
+  ));
+  area.appendChild(card);
+  mrNextQuestion();
+  mrMoveRacer();
+}
+function mrMoveRacer() {
+  const r = document.getElementById('mrRacer');
+  if (r) r.style.left = 'calc(' + (MR.pos / MR.goal) * 92 + '% - 18px)';
+}
+function mrCheck() {
+  if (!MR.active || !MR.q) return;
+  if (Number(MR.entry) === MR.q.ans) {
+    MR.correct++; MR.pos++;
+    mlSfxCorrect();
+    mrMoveRacer();
+    if (MR.pos >= MR.goal) { clearInterval(MR.timer); return mrFinish(true); }
+    mrNextQuestion();
+  } else {
+    mlSfxWrong();
+    const out = document.getElementById('mrEntry');
+    if (out) { out.classList.add('ml-tile-shake'); setTimeout(() => out.classList.remove('ml-tile-shake'), 400); }
+    MR.entry = '';
+    setTimeout(() => { const o = document.getElementById('mrEntry'); if (o) o.textContent = '?'; }, 400);
+    mlSpeak('Try again! ' + MR.q.text);
+  }
+}
+function mrFinish(won) {
+  MR.active = false;
+  const stars = won ? 5 : Math.max(1, MR.correct / 2 | 0);
+  mlAwardStars(stars);
+  if (won) { mlSfxWin(); mlConfetti(); mlGrantBadge('race_win'); mlSpeak('You reached the finish line with ' + (60 - MR.timeLeft) + ' seconds to spare! Five stars!'); }
+  else mlSpeak('Time is up! You answered ' + MR.correct + ' correctly and earned ' + stars + ' stars. Try again!');
+  const area = mlGameArea();
+  area.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'ml-card ml-card-win';
+  card.innerHTML = '<h3>' + (won ? '🏁 You Win the Race!' : '⏱️ Time is Up!') + '</h3><div class="ml-big">✅ ' + MR.correct + ' correct</div><div class="ml-big">⭐ +' + stars + '</div>';
+  const again = document.createElement('button'); again.className = 'ml-btn ml-btn-primary'; again.textContent = '🔁 Race again';
+  again.onclick = startMathRace;
+  card.appendChild(again);
+  card.appendChild(mlBackButton(mrQuit));
+  area.appendChild(card);
+}
+function mrQuit() { clearInterval(MR.timer); MR.active = false; mlShowGamesMenu(); }
+
+// ---- 4. Word Builder (Spelling Bee): letter tiles, Miss Lily says the word ----
+const WB = { words: [], idx: 0, built: '', tiles: [], round: 0, active: false };
+const WB_WORDS = ['cat', 'dog', 'sun', 'hat', 'bed', 'fish', 'star', 'tree', 'book', 'frog', 'moon', 'bird', 'cake', 'rain', 'ship', 'goat', 'duck', 'train', 'cloud', 'smile'];
+function startWordBuilder() {
+  mlEnsureAudio();
+  WB.words = mlShuffle(WB_WORDS).slice(0, 8);
+  WB.idx = 0; WB.round = 0; WB.built = ''; WB.active = true;
+  mlSpeak('Word Builder! I will say a word. Tap the letters in order to spell it. Ready?');
+  wbRender();
+}
+function wbRender() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  if (WB.idx >= WB.words.length) return wbFinish();
+  const word = WB.words[WB.idx];
+  WB.built = '';
+  const card = document.createElement('div'); card.className = 'ml-card';
+  card.appendChild(mlBackButton(wbQuit));
+  const h = document.createElement('h3'); h.textContent = '🐝 Word Builder — Word ' + (WB.idx + 1) + ' of ' + WB.words.length;
+  card.appendChild(h);
+  const hear = document.createElement('button'); hear.className = 'ml-btn ml-btn-hear';
+  hear.textContent = '🔊 Hear the word';
+  hear.onclick = () => mlSpeak('Spell... ' + word + '. ' + word.split('').join('... '));
+  card.appendChild(hear);
+  const slots = document.createElement('div'); slots.className = 'ml-slots'; slots.id = 'wbSlots';
+  for (let i = 0; i < word.length; i++) { const s = document.createElement('div'); s.className = 'ml-slot'; slots.appendChild(s); }
+  card.appendChild(slots);
+  const tiles = document.createElement('div'); tiles.className = 'ml-tiles';
+  const letters = mlShuffle(word.split(''));
+  letters.forEach(L => {
+    const b = document.createElement('button'); b.className = 'ml-letter';
+    b.textContent = L.toUpperCase();
+    b.onclick = () => wbTap(L, b);
+    tiles.appendChild(b);
+  });
+  card.appendChild(tiles);
+  const clear = document.createElement('button'); clear.className = 'ml-btn ml-btn-clear'; clear.textContent = '🧹 Clear';
+  clear.onclick = () => { WB.built = ''; wbPaintSlots(word); };
+  card.appendChild(clear);
+  area.appendChild(card);
+  mlSpeak('Spell... ' + word + '. ' + word.split('').join('... '));
+}
+function wbPaintSlots(word) {
+  const slots = document.getElementById('wbSlots'); if (!slots) return;
+  const kids = slots.children;
+  for (let i = 0; i < kids.length; i++) {
+    kids[i].textContent = WB.built[i] ? WB.built[i].toUpperCase() : '';
+    kids[i].classList.remove('ml-slot-bad');
+  }
+}
+function wbTap(L, btn) {
+  const word = WB.words[WB.idx];
+  if (WB.built.length >= word.length) return;
+  if (word[WB.built.length] === L) {
+    WB.built += L;
+    mlTone(600 + WB.built.length * 60, 0.08, 0, 'sine', 0.12);
+    wbPaintSlots(word);
+    if (WB.built === word) {
+      mlSfxCorrect();
+      WB.idx++;
+      setTimeout(wbRender, 700);
+    }
+  } else {
+    mlSfxWrong();
+    btn.classList.add('ml-tile-shake');
+    setTimeout(() => btn.classList.remove('ml-tile-shake'), 400);
+    mlSpeak('Oops! Listen again... ' + word);
+  }
+}
+function wbFinish() {
+  const stars = 5;
+  mlAwardStars(stars);
+  mlSfxWin(); mlConfetti(); mlGrantBadge('words_win');
+  mlSpeak('You spelled all the words! You are a word wizard! Five stars!');
+  const area = mlGameArea();
+  area.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'ml-card ml-card-win';
+  card.innerHTML = '<h3>🐝 Word Wizard!</h3><div class="ml-big">✅ ' + WB.words.length + ' words spelled</div><div class="ml-big">⭐ +' + stars + '</div>';
+  const again = document.createElement('button'); again.className = 'ml-btn ml-btn-primary'; again.textContent = '🔁 Play again';
+  again.onclick = startWordBuilder;
+  card.appendChild(again);
+  card.appendChild(mlBackButton(wbQuit));
+  area.appendChild(card);
+}
+function wbQuit() { WB.active = false; mlShowGamesMenu(); }
+
+// ---- 5. Rewards: stars, badges, progress map ----
+function showRewards() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  mlLoadRW();
+  const card = document.createElement('div'); card.className = 'ml-card';
+  card.appendChild(mlBackButton(mlShowGamesMenu));
+  const h = document.createElement('h3'); h.textContent = '⭐ My Rewards'; card.appendChild(h);
+  const big = document.createElement('div'); big.className = 'ml-big'; big.textContent = '⭐ ' + RW.stars + ' stars';
+  card.appendChild(big);
+  const bh = document.createElement('h4'); bh.textContent = 'Badges'; card.appendChild(bh);
+  const bgrid = document.createElement('div'); bgrid.className = 'ml-badges';
+  MLT_BADGES.forEach(b => {
+    const d = document.createElement('div');
+    d.className = 'ml-badge' + (RW.badges.includes(b.id) ? '' : ' ml-badge-locked');
+    d.textContent = RW.badges.includes(b.id) ? b.label : '🔒 ' + b.label.replace(/[^\s]/g, '•');
+    bgrid.appendChild(d);
+  });
+  card.appendChild(bgrid);
+  const mh = document.createElement('h4'); mh.textContent = 'Adventure Map'; card.appendChild(mh);
+  const map = document.createElement('div'); map.className = 'ml-map';
+  for (let i = 0; i < MLT_NODE_THRESH.length; i++) {
+    const n = document.createElement('div');
+    const unlocked = RW.nodes > i;
+    n.className = 'ml-map-node' + (unlocked ? ' ml-node-on' : '');
+    n.textContent = unlocked ? '🌟' : '🔒';
+    n.title = MLT_NODE_THRESH[i] + ' stars';
+    map.appendChild(n);
+  }
+  card.appendChild(map);
+  const mapNote = document.createElement('div'); mapNote.className = 'ml-note';
+  mapNote.textContent = 'Unlock the next star at ' + (MLT_NODE_THRESH[Math.min(RW.nodes, MLT_NODE_THRESH.length - 1)]) + ' total stars. Keep playing games to earn more!';
+  card.appendChild(mapNote);
+  const cheer = document.createElement('button'); cheer.className = 'ml-btn ml-btn-hear'; cheer.textContent = '💬 Miss Lily, cheer for me!';
+  cheer.onclick = () => mlSpeak('You have ' + RW.stars + ' stars! ' + (RW.stars >= 50 ? 'You are a superstar! I am so proud of you!' : 'Keep playing games to earn more stars. You can do it!'));
+  card.appendChild(cheer);
+  area.appendChild(card);
+}
+
+// ---- Games menu ----
+function mlShowGamesMenu() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  mlRenderStarsHeader();
+}
+document.addEventListener('DOMContentLoaded', function () {
+  mlLoadRW();
+  mlRenderStarsHeader();
+  // unlock audio on first user gesture (tablet safe)
+  const unlock = () => { mlEnsureAudio(); document.removeEventListener('pointerdown', unlock); };
+  document.addEventListener('pointerdown', unlock);
+});
+// expose to inline onclick handlers
+window.startQuizQuest = startQuizQuest;
+window.startMatchIt = startMatchIt;
+window.startMathRace = startMathRace;
+window.startWordBuilder = startWordBuilder;
+window.showRewards = showRewards;
+window.mlShowGamesMenu = mlShowGamesMenu;
+
+
 </script>
 </body>
 </html>
