@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Yasmine's Math Tutor - Miss Lily</title>
+<title>Math Tutor - Miss Lily</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -707,9 +707,19 @@
 </style>
 </head>
 <body>
+<div id="nameGate" style="display:none; position:fixed; inset:0; z-index:10000; background:linear-gradient(135deg,#fff9e6,#ffe8f0); align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:24px;">
+  <div style="max-width:520px; background:#fff; border-radius:24px; padding:28px; box-shadow:0 8px 24px rgba(0,0,0,0.15);">
+    <div style="font-size:3rem;">🌟</div>
+    <h2 style="color:#6b46c1; margin:8px 0;">Hi! I'm Miss Lily!</h2>
+    <p style="font-size:1.25rem; color:#4a5568; margin:8px 0 16px;">What's your name?</p>
+    <input id="childNameInput" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="Type your name" style="font-size:1.6rem; padding:12px 16px; border:4px solid #d6bcfa; border-radius:14px; width:90%; text-align:center; color:#44337a;">
+    <button id="nameGateStart" style="display:block; margin:16px auto 0; font-size:1.4rem; font-weight:bold; color:#fff; background:#805ad5; border:none; border-radius:16px; padding:14px 32px; min-height:60px; touch-action:manipulation; cursor:pointer;">🚀 Let's learn!</button>
+    <p style="font-size:0.9rem; color:#718096; margin:12px 0 0;">Grown-ups: a grown-up should type the child's name here.</p>
+  </div>
+</div>
 <div class="container">
   <div class="header">
-    <h1>🌟 Yasmine's Math Tutor 🌟</h1>
+    <h1 id="appTitle">🌟 Math Tutor 🌟</h1>
     <p>Learning with Miss Lily</p>
   </div>
 
@@ -723,7 +733,7 @@
       <video id="talkVideo" playsinline preload="auto" poster="teacher.jpg"></video>
     </div>
     <div class="speech-bubble">
-      <div class="speech-text" id="speechText">Hi Yasmine! I'm Miss Lily. Ready to do some fun math together? Tap a topic or talk to me!</div>
+      <div class="speech-text" id="speechText">Hi! I'm Miss Lily. Ready to do some fun math together? Tap a topic or talk to me!</div>
       <div class="controls">
         <!-- Microphone panel -->
         <div id="micPanel" style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
@@ -4103,7 +4113,7 @@ function speakText() {
   speak(document.getElementById('speechText').textContent);
 }
 function speakText() { speak(document.getElementById('speechText').textContent); }
-function focusMe() { speak('Hey Yasmine! Eyes on the work please. You can do this!'); }
+function focusMe() { speak(`Hey ${CHILD_NAME}! Eyes on the work please. You can do this!`); }
 
 // Drawing Canvas Setup (Apple Pencil / Stylus / Touch / Mouse)
 function initDrawingCanvas() {
@@ -4547,7 +4557,7 @@ function showTopics() {
   document.getElementById('problemArea').classList.add('hidden');
   document.getElementById('topicMenu').classList.remove('hidden');
   currentTopic = null;
-  speak('What would you like to practice next, Yasmine?');
+  speak(`What would you like to practice next, ${CHILD_NAME}?`);
 }
 
 function updateStars() {
@@ -4843,13 +4853,13 @@ async function handleConversation(rawText) {
 
   // 6. Warm conversational teacher responses
   if (/^(hi|hello|hey|good morning|good afternoon|good evening)/.test(text)) {
-    return speak("Hi Yasmine! I'm so happy to see you! You can ask me any math question, draw on the scratchpad, or pick a topic below.");
+    return speak(`Hi ${CHILD_NAME}! I'm so happy to see you! You can ask me any math question, draw on the scratchpad, or pick a topic below.`);
   }
   if (text.includes('how are you')) {
     return speak("I'm doing wonderfully, thank you for asking! How are you feeling about math today?");
   }
   if (text.includes('thank')) {
-    return speak("You're so welcome, Yasmine! You're doing an amazing job!");
+    return speak(`You're so welcome, ${CHILD_NAME}! You're doing an amazing job!`);
   }
   if (text.includes('hard') || text.includes('tired') || text.includes('difficult')) {
     return speak("I know some math feels tricky at first, and that's completely okay! Take a deep breath—we can draw it out together step by step.");
@@ -4896,7 +4906,7 @@ function stopCamera() {
 function focusReminder() {
   const el = document.getElementById('focusReminder');
   el.style.display = 'block';
-  speak('Hey Yasmine, eyes on the work please!');
+  speak(`Hey ${CHILD_NAME}, eyes on the work please!`);
   setTimeout(() => el.style.display = 'none', 3000);
 }
 
@@ -4910,7 +4920,7 @@ setInterval(() => {
 updateStars();
 loadClipManifest().then(() => {
   setTimeout(() => {
-    speak("Hi Yasmine! I'm Miss Lily, your math teacher. We can practice measuring, number lines, place value, time, money, shapes, and more. Tap the microphone and tell me what you want to practice today!");
+    speak(`Hi ${CHILD_NAME}! I'm Miss Lily, your math teacher. We can practice measuring, number lines, place value, time, money, shapes, and more. Tap the microphone and tell me what you want to practice today!`);
   }, 600);
 });
 </script>
@@ -5492,6 +5502,48 @@ window.showRewards = showRewards;
 window.mlShowGamesMenu = mlShowGamesMenu;
 
 
+</script>
+<script>
+// ==== Child name gate (Amazon Appstore / shared tablets) ====
+// Every launch asks for the child's name (pre-filled with the last name used),
+// so any kid can use the app and Miss Lily greets them by name.
+window.CHILD_NAME = 'friend';
+function mltSanitizeName(raw) {
+  var n = String(raw || '').replace(/[^A-Za-z\s'-]/g, '').trim().slice(0, 20);
+  if (n) n = n.charAt(0).toUpperCase() + n.slice(1);
+  return n;
+}
+function mltApplyChildName(name) {
+  window.CHILD_NAME = name;
+  document.title = name + "'s Math Tutor - Miss Lily";
+  var h = document.getElementById('appTitle');
+  if (h) h.textContent = '🌟 ' + name + "'s Math Tutor 🌟";
+  try { localStorage.setItem('mlt_child_name', name); } catch (e) {}
+}
+function mltShowNameGate() {
+  var gate = document.getElementById('nameGate');
+  var input = document.getElementById('childNameInput');
+  if (!gate || !input) return;
+  try { input.value = localStorage.getItem('mlt_child_name') || ''; } catch (e) {}
+  gate.style.display = 'flex';
+  function start() {
+    var name = mltSanitizeName(input.value);
+    if (!name) {
+      input.style.borderColor = '#e53e3e';
+      setTimeout(function () { input.style.borderColor = '#d6bcfa'; }, 600);
+      return;
+    }
+    mltApplyChildName(name);
+    gate.style.display = 'none';
+    var st = document.getElementById('speechText');
+    if (st) st.textContent = 'Hi ' + name + "! I'm Miss Lily. Ready to do some fun math together? Tap a topic or talk to me!";
+    try { speak('Hi ' + name + "! I'm Miss Lily. Let's do some fun math together!"); } catch (e) {}
+  }
+  var btn = document.getElementById('nameGateStart');
+  if (btn) btn.onclick = start;
+  input.onkeydown = function (e) { if (e.key === 'Enter') start(); };
+}
+document.addEventListener('DOMContentLoaded', mltShowNameGate);
 </script>
 </body>
 </html>
