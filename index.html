@@ -34,13 +34,47 @@
     box-shadow: 0 10px 40px rgba(0,0,0,0.2);
     align-items: center;
   }
-  .teacher-img {
-    width: 160px;
-    height: 160px;
+  .avatar-stage {
+    position: relative;
+    width: 180px;
+    height: 180px;
     border-radius: 50%;
-    object-fit: cover;
+    overflow: hidden;
     border: 5px solid #ffd700;
     flex-shrink: 0;
+    background: #eef2ff;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+  .avatar-stage.speaking {
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 6px rgba(76, 175, 80, 0.28), 0 8px 28px rgba(76, 175, 80, 0.35);
+    transform: scale(1.02);
+  }
+  .avatar-stage img,
+  .avatar-stage video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    margin: 0;
+    border-radius: 50%;
+  }
+  #idleVideo {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  #idleVideo.ready {
+    opacity: 1;
+  }
+  #talkVideo {
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    z-index: 2;
+  }
+  #talkVideo.active {
+    opacity: 1;
   }
   .speech-bubble {
     background: #f0f4ff;
@@ -122,7 +156,7 @@
     margin-top: 20px;
     text-align: center;
   }
-  video, canvas, .work-preview {
+  .camera-section video, .camera-section canvas, .work-preview {
     max-width: 100%;
     border-radius: 12px;
     margin: 10px 0;
@@ -171,7 +205,12 @@
     text-align: center;
   }
   .hidden { display: none !important; }
-  .status { font-size: 0.9rem; color: #666; margin-top: 10px; }
+  .status { font-size: 0.9rem; color: #555; margin-top: 10px; min-height: 1.2em; }
+  @media (max-width: 640px) {
+    .teacher-section { flex-direction: column; text-align: center; }
+    .speech-bubble::before { display: none; }
+    .controls { justify-content: center; }
+  }
 </style>
 </head>
 <body>
@@ -184,7 +223,11 @@
   </div>
 
   <div class="teacher-section">
-    <img src="teacher.jpg" alt="Miss Lily" class="teacher-img" id="teacherImg">
+    <div class="avatar-stage" id="avatarStage">
+      <img src="teacher.jpg" alt="Miss Lily" id="teacherImg">
+      <video id="idleVideo" muted loop playsinline preload="auto" poster="teacher.jpg"></video>
+      <video id="talkVideo" playsinline preload="auto" poster="teacher.jpg"></video>
+    </div>
     <div class="speech-bubble">
       <div class="speech-text" id="speechText">Hi Yasmine! I'm Miss Lily. Ready to do some fun math together? Tap the button and tell me what you'd like to practice!</div>
       <div class="controls">
@@ -193,6 +236,7 @@
         <button class="btn-warning" onclick="startCamera()">📷 Show my work</button>
         <button class="btn-danger" onclick="focusReminder()">Focus!</button>
       </div>
+      <div class="status" id="status"></div>
     </div>
   </div>
 
@@ -227,15 +271,49 @@
 </div>
 
 <script>
-const teacherImgPath = 'teacher.jpg';
+// Optional live-streaming avatar hook (see LIVE_STREAMING_SIMLI.md when ready to enable ~$0.01/min live mode)
+const LIVE_AVATAR_CONFIG = {
+  enabled: false,
+  tokenEndpoint: '/api/simli-token',
+  ttsEndpoint: '/api/tts'
+};
+
 let recognition;
 let isListening = false;
 let currentProblem = null;
 let stars = 0;
 let lastActivity = Date.now();
-let focusInterval;
+let clipManifest = { idle: null, clips: {} };
+let playQueue = [];
+let isPlayingClip = false;
+let pendingGreeting = null;
 
-function speak(text) {
+const avatarStage = document.getElementById('avatarStage');
+const idleVideo = document.getElementById('idleVideo');
+const talkVideo = document.getElementById('talkVideo');
+
+async function loadClipManifest() {
+  try {
+    const res = await fetch('videos/manifest.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    clipManifest = await res.json();
+    if (clipManifest.idle) {
+      idleVideo.src = clipManifest.idle;
+      idleVideo.addEventListener('canplay', () => {
+        idleVideo.classList.add('ready');
+        idleVideo.play().catch(() => {});
+      }, { once: true });
+      idleVideo.load();
+    }
+  } catch (_) {}
+}
+
+function setSpeakingUI(active) {
+  avatarStage.classList.toggle('speaking', active);
+  talkVideo.classList.toggle('active', active);
+}
+
+function fallbackTTS(text) {
   if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -245,12 +323,80 @@ function speak(text) {
   const voices = window.speechSynthesis.getVoices();
   const female = voices.find(v => v.name.includes('Female') || v.name.includes('Samantha') || v.name.includes('Google US English'));
   if (female) u.voice = female;
+  u.onstart = () => avatarStage.classList.add('speaking');
+  u.onend = () => avatarStage.classList.remove('speaking');
+  u.onerror = () => avatarStage.classList.remove('speaking');
   window.speechSynthesis.speak(u);
+}
+
+function resolveClipsForText(text) {
+  const map = (clipManifest && clipManifest.clips) || {};
+  if (map[text]) return [map[text]];
+  // Match chained feedback prefixes like "Great job! <explanation>"
+  const prefixes = ['Great job! ', 'Not quite. ', 'Correct! ', 'Try again. '];
+  for (const p of prefixes) {
+    if (text.startsWith(p)) {
+      const lead = map[p.trim()];
+      const rest = map[text.slice(p.length)];
+      if (lead && rest) return [lead, rest];
+    }
+  }
+  return null;
+}
+
+function playNextInQueue() {
+  if (!playQueue.length) {
+    isPlayingClip = false;
+    setSpeakingUI(false);
+    return;
+  }
+  isPlayingClip = true;
+  const item = playQueue.shift();
+  talkVideo.src = item.src;
+  talkVideo.currentTime = 0;
+  setSpeakingUI(true);
+  const p = talkVideo.play();
+  if (p && p.catch) {
+    p.catch(() => {
+      // Browser blocked autoplay before user gesture: wait for first tap or fall back cleanly
+      isPlayingClip = false;
+      setSpeakingUI(false);
+      if (item.fallbackText) {
+        pendingGreeting = item.fallbackText;
+        document.getElementById('status').textContent = 'Tap "Hear again" or any button to hear Miss Lily!';
+      }
+    });
+  }
+}
+
+talkVideo.addEventListener('ended', playNextInQueue);
+talkVideo.addEventListener('error', () => {
+  isPlayingClip = false;
+  setSpeakingUI(false);
+});
+
+function speak(text, { append = false } = {}) {
   document.getElementById('speechText').textContent = text;
+  if (!append) {
+    playQueue = [];
+    talkVideo.pause();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    isPlayingClip = false;
+  }
+  const srcs = resolveClipsForText(text);
+  if (srcs && srcs.length) {
+    srcs.forEach((src, i) => playQueue.push({ src, fallbackText: i === 0 ? text : null }));
+    if (!isPlayingClip) playNextInQueue();
+    return;
+  }
+  fallbackTTS(text);
 }
 
 function speakText() {
-  speak(document.getElementById('speechText').textContent);
+  const txt = pendingGreeting || document.getElementById('speechText').textContent;
+  pendingGreeting = null;
+  document.getElementById('status').textContent = '';
+  speak(txt);
 }
 
 function startListening() {
@@ -440,7 +586,7 @@ function showTopics() {
 function earnStar() {
   stars++;
   updateStars();
-  speak('You earned a star!');
+  speak('You earned a star!', { append: true });
 }
 
 function updateStars() {
@@ -495,7 +641,9 @@ setInterval(() => {
 }, 30000);
 
 updateStars();
-setTimeout(() => speak('Hi Yasmine! I\'m Miss Lily, your math teacher. We can practice measuring, number lines, place value, time, money, shapes, and more. Tap the microphone and tell me what you want to practice today!'), 800);
+loadClipManifest().then(() => {
+  setTimeout(() => speak('Hi Yasmine! I\'m Miss Lily, your math teacher. We can practice measuring, number lines, place value, time, money, shapes, and more. Tap the microphone and tell me what you want to practice today!'), 800);
+});
 </script>
 </body>
 </html>
