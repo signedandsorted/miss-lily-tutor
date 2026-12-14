@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Syntax-check JS files
+        run: |
+          find . -path ./node_modules -prune -o -name '*.mjs' -print -o -name '*.js' -print | while read -r f; do
+            node --check "$f"
+          done
+
+      - name: Validate index.html exists and questions data present
+        run: |
+          test -f index.html
+          grep -q "Quiz Quest\|questions" index.html
+
+      - name: Validate server entry parses
+        run: node --check server/simli-token-server.mjs
+
+      - name: Validate Amazon zip script parses
+        run: bash -n scripts/build_amazon_zip.sh
