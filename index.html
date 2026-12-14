@@ -467,6 +467,16 @@
     box-shadow: 0 8px 24px rgba(0,0,0,0.25);
   }
   .hidden { display: none !important; }
+  .ml-dash-btn {
+    position: fixed; bottom: 18px; right: 18px; z-index: 9000;
+    font-size: 1.05rem; font-weight: bold; color: #fff; background: #805ad5;
+    border: none; border-radius: 18px; padding: 14px 22px; min-height: 56px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25); cursor: pointer; touch-action: manipulation;
+  }
+  .ml-resume-card {
+    background: #fff; border-radius: 16px; padding: 12px 16px; margin: 0 0 14px 0;
+    text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+  }
   .status { font-size: 0.9rem; color: #4a5568; margin-top: 8px; min-height: 1.2em; }
 
   @media (max-width: 680px) {
@@ -707,6 +717,7 @@
 </style>
 </head>
 <body>
+  <button id="mlDashBtn" class="ml-dash-btn" onclick="mlGoDashboard()" style="display:none" aria-label="Back to dashboard">🏠 Dashboard</button>
 <div id="nameGate" style="display:none; position:fixed; inset:0; z-index:10000; background:linear-gradient(135deg,#fff9e6,#ffe8f0); align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:24px;">
   <div style="max-width:520px; background:#fff; border-radius:24px; padding:28px; box-shadow:0 8px 24px rgba(0,0,0,0.15);">
     <div style="font-size:3rem;">🌟</div>
@@ -4420,6 +4431,7 @@ function replaySteps() {
 
 // Topic & Problem Flow
 function startTopic(topic) {
+  mlClearPause();
   currentTopic = topic;
   problemIndex = 0;
   const list = problems[topic];
@@ -5074,6 +5086,7 @@ function startQuizQuest() {
 function qqRender() {
   const area = mlGameArea(); if (!area) return;
   area.innerHTML = '';
+  area.classList.remove('hidden');
   if (QQ.qIdx >= QQ.questions.length) { return qqFinish(true); }
   const q = QQ.questions[QQ.qIdx];
   const card = document.createElement('div'); card.className = 'ml-card';
@@ -5173,6 +5186,7 @@ function startMatchIt() {
 function miRender() {
   const area = mlGameArea(); if (!area) return;
   area.innerHTML = '';
+  area.classList.remove('hidden');
   const card = document.createElement('div'); card.className = 'ml-card';
   card.appendChild(mlBackButton(miQuit));
   const h = document.createElement('h3'); h.textContent = '🧩 Match It'; card.appendChild(h);
@@ -5294,6 +5308,7 @@ function mrNextQuestion() {
 function mrRender() {
   const area = mlGameArea(); if (!area) return;
   area.innerHTML = '';
+  area.classList.remove('hidden');
   const card = document.createElement('div'); card.className = 'ml-card';
   card.appendChild(mlBackButton(mrQuit));
   const h = document.createElement('h3'); h.textContent = '🏁 Math Race'; card.appendChild(h);
@@ -5368,6 +5383,7 @@ function startWordBuilder() {
 function wbRender() {
   const area = mlGameArea(); if (!area) return;
   area.innerHTML = '';
+  area.classList.remove('hidden');
   if (WB.idx >= WB.words.length) return wbFinish();
   const word = WB.words[WB.idx];
   WB.built = '';
@@ -5445,6 +5461,7 @@ function wbQuit() { WB.active = false; mlShowGamesMenu(); }
 function showRewards() {
   const area = mlGameArea(); if (!area) return;
   area.innerHTML = '';
+  area.classList.remove('hidden');
   mlLoadRW();
   const card = document.createElement('div'); card.className = 'ml-card';
   card.appendChild(mlBackButton(mlShowGamesMenu));
@@ -5479,6 +5496,104 @@ function showRewards() {
   card.appendChild(cheer);
   area.appendChild(card);
 }
+
+// ---- Dashboard button: leave any page without losing progress ----
+const ML_PAUSE = { topicOpen: false, gameOpen: false };
+function mlDashBtn() { return document.getElementById('mlDashBtn'); }
+function mlAnyGameVisible() {
+  const area = mlGameArea();
+  return !!(area && area.childElementCount > 0 && !area.classList.contains('hidden'));
+}
+function mlUpdateDashBtn() {
+  const btn = mlDashBtn(); if (!btn) return;
+  const problemOpen = !document.getElementById('problemArea').classList.contains('hidden');
+  btn.style.display = (problemOpen || mlAnyGameVisible()) ? 'block' : 'none';
+}
+function mlPauseTimers() {
+  if (typeof QQ !== 'undefined') clearInterval(QQ.timer);
+  if (typeof MI !== 'undefined') clearInterval(MI.timer);
+  if (typeof MR !== 'undefined') clearInterval(MR.timer);
+}
+function mlResumeTimers() {
+  if (typeof QQ !== 'undefined' && QQ.active && QQ.timeLeft > 0) qqStartTimer(QQ.timeLeft);
+  if (typeof MI !== 'undefined' && MI.active) {
+    clearInterval(MI.timer);
+    MI.timer = setInterval(() => { MI.seconds++; const el = document.getElementById('miTimer'); if (el) el.textContent = '⏱️ ' + MI.seconds + 's'; }, 1000);
+  }
+  if (typeof MR !== 'undefined' && MR.active) {
+    clearInterval(MR.timer);
+    MR.timer = setInterval(() => {
+      MR.timeLeft--;
+      const el = document.getElementById('mrTimer'); if (el) el.textContent = '⏳ ' + MR.timeLeft;
+      if (MR.timeLeft <= 0) { clearInterval(MR.timer); mrFinish(MR.pos >= MR.goal); }
+    }, 1000);
+  }
+}
+function mlGoDashboard() {
+  const problemArea = document.getElementById('problemArea');
+  const problemOpen = !problemArea.classList.contains('hidden');
+  const gameOpen = mlAnyGameVisible();
+  if (!problemOpen && !gameOpen) return;
+  ML_PAUSE.topicOpen = problemOpen;
+  ML_PAUSE.gameOpen = gameOpen;
+  try { stopAllSpeech(); } catch (e) {}
+  mlPauseTimers();
+  if (problemOpen) {
+    problemArea.classList.add('hidden');
+    document.getElementById('topicMenu').classList.remove('hidden');
+  }
+  const area = mlGameArea();
+  if (area && gameOpen) area.classList.add('hidden');
+  mlShowResumeCard();
+  mlUpdateDashBtn();
+  try { mlSpeak('Back to the dashboard! Tap Resume to keep going right where you left off.'); } catch (e) {}
+}
+function mlShowResumeCard() {
+  let card = document.getElementById('mlResumeCard');
+  if (!card) {
+    card = document.createElement('div'); card.id = 'mlResumeCard'; card.className = 'ml-resume-card';
+    const b = document.createElement('button'); b.className = 'ml-btn ml-btn-primary'; b.textContent = '▶ Resume where you left off';
+    b.onclick = mlResumeFromDashboard;
+    card.appendChild(b);
+    const menu = document.getElementById('topicMenu');
+    menu.parentNode.insertBefore(card, menu);
+  }
+  card.classList.remove('hidden');
+}
+function mlHideResumeCard() {
+  const card = document.getElementById('mlResumeCard'); if (card) card.classList.add('hidden');
+}
+function mlClearPause() {
+  ML_PAUSE.topicOpen = false; ML_PAUSE.gameOpen = false;
+  mlHideResumeCard();
+  const area = mlGameArea(); if (area) area.classList.remove('hidden');
+  mlUpdateDashBtn();
+}
+function mlResumeFromDashboard() {
+  mlHideResumeCard();
+  const area = mlGameArea();
+  if (ML_PAUSE.gameOpen && area && area.childElementCount > 0) {
+    area.classList.remove('hidden');
+    mlResumeTimers();
+  }
+  if (ML_PAUSE.topicOpen && typeof currentTopic !== 'undefined' && currentTopic) {
+    document.getElementById('topicMenu').classList.add('hidden');
+    document.getElementById('problemArea').classList.remove('hidden');
+  }
+  ML_PAUSE.topicOpen = false; ML_PAUSE.gameOpen = false;
+  mlUpdateDashBtn();
+}
+document.addEventListener('DOMContentLoaded', function () {
+  const area = mlGameArea();
+  const problemArea = document.getElementById('problemArea');
+  if (window.MutationObserver) {
+    const obs = new MutationObserver(mlUpdateDashBtn);
+    if (area) obs.observe(area, { childList: true, attributes: true, attributeFilter: ['class'] });
+    if (problemArea) obs.observe(problemArea, { attributes: true, attributeFilter: ['class'] });
+  }
+  mlUpdateDashBtn();
+});
+window.mlGoDashboard = mlGoDashboard;
 
 // ---- Games menu ----
 function mlShowGamesMenu() {
