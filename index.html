@@ -1,1 +1,5666 @@
-PLACEHOLDER_WILL_BE_REPLACED
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Math Tutor - Miss Lily</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #2d3748;
+    overflow-x: hidden;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  .header {
+    text-align: center;
+    color: white;
+    margin-bottom: 16px;
+  }
+  .header h1 { font-size: 1.9rem; margin-bottom: 4px; }
+  .audio-unlock-banner {
+    display: none;
+    background: #ffd54f;
+    color: #3e2723;
+    text-align: center;
+    padding: 12px 18px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    animation: pulseGlow 1.6s infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.015); }
+  }
+  .teacher-section {
+    display: flex;
+    gap: 18px;
+    background: white;
+    border-radius: 22px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 36px rgba(0,0,0,0.2);
+    align-items: center;
+  }
+  .avatar-stage {
+    position: relative;
+    width: 175px;
+    height: 175px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 5px solid #ffd700;
+    flex-shrink: 0;
+    background: #eef2ff;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+  .avatar-stage.speaking {
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 7px rgba(76, 175, 80, 0.28), 0 8px 28px rgba(76, 175, 80, 0.35);
+    transform: scale(1.02);
+  }
+  .avatar-stage img,
+  .avatar-stage video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    margin: 0;
+    border-radius: 50%;
+  }
+  #idleVideo { opacity: 0; transition: opacity 0.25s ease; }
+  #idleVideo.ready { opacity: 1; }
+  #talkVideo { opacity: 0; transition: opacity 0.18s ease; z-index: 2; }
+  #talkVideo.active { opacity: 1; }
+
+  .speech-bubble {
+    background: #f0f4ff;
+    border-radius: 20px;
+    padding: 18px;
+    flex: 1;
+    position: relative;
+    min-height: 120px;
+  }
+  .speech-bubble::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 32px;
+    border: 14px solid transparent;
+    border-right-color: #f0f4ff;
+  }
+  .speech-text { font-size: 1.12rem; line-height: 1.5; color: #1a202c; }
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .mic-meter .fill { transition: width 0.1s linear; }
+  .ask-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .ask-row input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid #cbd5e0;
+    border-radius: 12px;
+    font-size: 1rem;
+    text-align: left;
+    width: auto;
+  }
+  button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.98rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-primary { background: #4CAF50; color: white; }
+  .btn-secondary { background: #2196F3; color: white; }
+  .btn-purple { background: #7e57c2; color: white; }
+  .btn-warning { background: #FF9800; color: white; }
+  .btn-danger { background: #f44336; color: white; }
+  .btn-light { background: #edf2f7; color: #2d3748; border: 1px solid #cbd5e0; }
+  .btn-listening { background: #e53935 !important; animation: pulseGlow 1s infinite; }
+
+  .lesson-area {
+    background: white;
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 10px 36px rgba(0,0,0,0.2);
+  }
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+    margin: 10px 0 16px;
+  }
+  .topic-btn {
+    padding: 15px;
+    background: #7e57c2;
+    color: white;
+    border-radius: 14px;
+    text-align: center;
+    font-size: 1.02rem;
+  }
+  .topic-btn:hover { background: #673ab7; }
+
+  .problem-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .topic-badge {
+    background: #ede7f6;
+    color: #5e35b1;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .problem {
+    font-size: 1.32rem;
+    font-weight: 600;
+    margin: 10px 0 16px;
+    padding: 18px 20px;
+    background: #fff8e1;
+    border-radius: 14px;
+    border-left: 6px solid #ffc107;
+    line-height: 1.45;
+  }
+
+  /* Drawing Scratchpad */
+  .scratchpad-card {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px;
+    margin: 16px 0;
+  }
+  .scratchpad-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .scratchpad-title {
+    font-weight: 700;
+    color: #4a5568;
+    font-size: 1.02rem;
+  }
+  .draw-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .color-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px #cbd5e0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .color-dot.active { box-shadow: 0 0 0 3px #2d3748; transform: scale(1.1); }
+  .tool-btn {
+    padding: 7px 11px;
+    font-size: 0.88rem;
+    border-radius: 10px;
+    background: white;
+    color: #2d3748;
+    border: 1.5px solid #cbd5e0;
+  }
+  .tool-btn.active { background: #3182ce; color: white; border-color: #3182ce; }
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid #cbd5e0;
+    background: white;
+  }
+  .canvas-wrap.grid-bg {
+    background-image:
+      linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+      linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  #workCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* Answer & Options */
+  .answer-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 14px 0;
+  }
+  .answer-box input[type="number"],
+  .answer-box input[type="text"] {
+    font-size: 1.25rem;
+    padding: 12px 14px;
+    border: 2px solid #cbd5e0;
+    border-radius: 12px;
+  }
+  #answerInput { width: 170px; text-align: center; font-weight: 700; }
+  #workingsInput { flex: 1; min-width: 210px; font-size: 1rem !important; }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .option {
+    padding: 15px 18px;
+    background: #e3f2fd;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .option:hover, .option.selected { background: #bbdefb; border-color: #2196F3; }
+  .option.correct { background: #c8e6c9; border-color: #2e7d32; }
+  .option.wrong { background: #ffcdd2; border-color: #c62828; }
+
+  /* Visual Step-by-Step Explanation */
+  .explain-panel {
+    margin-top: 18px;
+    background: #f0fff4;
+    border: 2px solid #9ae6b4;
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .explain-panel.wrong-panel {
+    background: #fff5f5;
+    border-color: #feb2b2;
+  }
+  .explain-verdict {
+    font-size: 1.22rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .visual-stage {
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    border: 1.5px solid #e2e8f0;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .step-item {
+    background: white;
+    border-left: 5px solid #667eea;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 1.04rem;
+    line-height: 1.45;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease, transform 0.35s ease, background 0.3s ease;
+  }
+  .step-item.visible { opacity: 1; transform: translateY(0); }
+  .step-item.current { background: #ebf4ff; border-left-color: #3182ce; }
+  .step-num {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: 8px;
+  }
+
+  /* Place Value Visual */
+  .pv-chart {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    text-align: center;
+  }
+  .pv-col {
+    background: #f7fafc;
+    border: 2px solid #cbd5e0;
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .pv-col h4 { font-size: 0.9rem; color: #4a5568; margin-bottom: 6px; }
+  .pv-digit { font-size: 1.6rem; font-weight: 800; color: #2b6cb0; margin-bottom: 8px; }
+  .blocks-wrap { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; align-items: flex-end; min-height: 44px; }
+  .b100 { width: 34px; height: 34px; background: #f6ad55; border: 2px solid #dd6b20; border-radius: 4px; }
+  .b10 { width: 10px; height: 34px; background: #4299e1; border: 1.5px solid #2b6cb0; border-radius: 3px; }
+  .b1 { width: 14px; height: 14px; background: #48bb78; border: 1.5px solid #2f855a; border-radius: 3px; }
+
+  /* Bar Model */
+  .bar-whole {
+    background: #667eea;
+    color: white;
+    font-weight: 800;
+    text-align: center;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    font-size: 1.1rem;
+  }
+  .bar-parts { display: flex; gap: 6px; }
+  .bar-part {
+    color: white;
+    font-weight: 700;
+    text-align: center;
+    padding: 10px 6px;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+
+  /* Column Math */
+  .col-math {
+    display: inline-grid;
+    grid-template-columns: 36px 46px 46px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1.55rem;
+    font-weight: 800;
+    text-align: center;
+    background: #f7fafc;
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e0;
+  }
+  .col-head { font-size: 0.78rem; color: #718096; font-family: inherit; padding-bottom: 4px; }
+  .col-line { grid-column: 1 / span 3; border-bottom: 3px solid #2d3748; margin: 4px 0; }
+
+  /* Coins & Skip Bubbles */
+  .coins-row, .bubbles-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  .coin {
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #2d3748;
+    border: 3px solid #a0aec0;
+    background: radial-gradient(circle at 30% 30%, #edf2f7, #cbd5e0);
+  }
+  .coin.q { width: 54px; height: 54px; font-size: 0.95rem; }
+  .coin.d { width: 42px; height: 42px; font-size: 0.85rem; }
+  .coin.n { width: 48px; height: 48px; font-size: 0.9rem; }
+  .bill {
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #c6f6d5;
+    border: 2.5px solid #2f855a;
+    color: #22543d;
+    font-weight: 800;
+  }
+  .bubble {
+    background: #805ad5;
+    color: white;
+    font-weight: 800;
+    font-size: 1.15rem;
+    padding: 10px 16px;
+    border-radius: 999px;
+  }
+  .bubble.highlight { background: #38a169; transform: scale(1.1); }
+  .arrow { font-size: 1.2rem; color: #718096; font-weight: 800; }
+
+  .camera-section { margin-top: 20px; text-align: center; }
+  .camera-section video, .camera-section canvas, .work-preview {
+    max-width: 100%;
+    border-radius: 12px;
+    margin: 10px 0;
+  }
+  .progress { display: flex; gap: 8px; margin: 16px 0 4px; flex-wrap: wrap; }
+  .star { font-size: 1.5rem; opacity: 0.25; }
+  .star.earned { opacity: 1; }
+  .focus-reminder {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ff5722;
+    color: white;
+    padding: 15px 28px;
+    border-radius: 30px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    z-index: 1000;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .hidden { display: none !important; }
+  .ml-dash-btn {
+    position: fixed; bottom: 18px; right: 18px; z-index: 9000;
+    font-size: 1.05rem; font-weight: bold; color: #fff; background: #805ad5;
+    border: none; border-radius: 18px; padding: 14px 22px; min-height: 56px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25); cursor: pointer; touch-action: manipulation;
+  }
+  .ml-resume-card {
+    background: #fff; border-radius: 16px; padding: 12px 16px; margin: 0 0 14px 0;
+    text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+  }
+  .status { font-size: 0.9rem; color: #4a5568; margin-top: 8px; min-height: 1.2em; }
+
+  @media (max-width: 680px) {
+    .teacher-section { flex-direction: column; text-align: center; }
+    .speech-bubble::before { display: none; }
+    .controls { justify-content: center; }
+    .avatar-stage { width: 150px; height: 150px; }
+    .canvas-wrap { height: 220px; }
+  }
+
+  /* ==== Miss Lily Games (Part C) ==== */
+  .ml-games {
+    background: linear-gradient(135deg, #fff9e6, #ffe8f0);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 16px 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .ml-games h2 { margin: 0 0 8px 0; text-align: center; color: #6b46c1; }
+  .ml-games-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .ml-stars-header { font-size: 1.4rem; font-weight: bold; color: #d69e2e; }
+  .ml-games-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .ml-game-btn {
+    min-width: 140px;
+    min-height: 64px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 18px;
+    color: #fff;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+    transition: transform 0.1s;
+  }
+  .ml-game-btn:active { transform: scale(0.96); }
+  .ml-g1 { background: #ed8936; }
+  .ml-g2 { background: #38b2ac; }
+  .ml-g3 { background: #e53e3e; }
+  .ml-g4 { background: #805ad5; }
+  .ml-g5 { background: #d69e2e; }
+  .ml-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  .ml-card-win { background: #fffbea; }
+  .ml-card h3 { color: #6b46c1; margin: 6px 0; }
+  .ml-card h4 { color: #805ad5; margin: 10px 0 4px 0; }
+  .ml-hud {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #4a5568;
+    margin-bottom: 8px;
+  }
+  .ml-question {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #1a365d;
+    margin: 12px 0;
+    min-height: 44px;
+  }
+  .ml-options { display: flex; flex-direction: column; gap: 10px; }
+  .ml-options .ml-btn-option { text-align: left; }
+  .ml-numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  .ml-numpad-key {
+    min-height: 56px;
+    font-size: 1.4rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    background: #edf2f7;
+    color: #1a365d;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ml-numpad-key:active { background: #cbd5e0; }
+  .ml-numpad-key.ml-key-ok { background: #48bb78; color: #fff; }
+  .ml-entry {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #2b6cb0;
+    min-height: 48px;
+    background: #ebf8ff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px auto;
+    max-width: 260px;
+  }
+  .ml-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+    margin: 4px;
+  }
+  .ml-btn-back { background: #cbd5e0; color: #1a365d; }
+  .ml-btn-primary { background: #805ad5; color: #fff; min-width: 160px; min-height: 52px; }
+  .ml-btn-option {
+    background: #4299e1;
+    color: #fff;
+    min-height: 56px;
+    font-size: 1.15rem;
+    text-align: left;
+  }
+  .ml-btn-hear { background: #f6ad55; color: #fff; min-height: 52px; }
+  .ml-btn-clear { background: #feb2b2; color: #742a2a; }
+  .ml-big { font-size: 1.5rem; font-weight: bold; color: #2f855a; margin: 8px 0; }
+  .ml-match-board {
+    display: flex;
+    justify-content: space-around;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ml-match-col { display: flex; flex-direction: column; gap: 10px; min-width: 130px; }
+  .ml-tile {
+    background: #bee3f8;
+    color: #1a365d;
+    border-radius: 12px;
+    min-height: 56px;
+    min-width: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  .ml-tile-sel { background: #f6e05e; outline: 3px solid #d69e2e; }
+  .ml-tile-done { background: #c6f6d5; }
+  .ml-tile-drag { z-index: 100; opacity: 0.85; transform: translate(-50%, -50%); }
+  .ml-tile-shake { animation: ml-shake 0.4s; }
+  @keyframes ml-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
+  .ml-track {
+    position: relative;
+    height: 60px;
+    margin: 12px 0 4px 0;
+    background: #f0fff4;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .ml-track-line {
+    position: absolute;
+    top: 26px;
+    left: 4px;
+    right: 4px;
+    border-top: 4px dashed #a0aec0;
+  }
+  .ml-racer {
+    position: absolute;
+    top: 6px;
+    left: 0;
+    font-size: 2rem;
+    transition: left 0.3s ease;
+  }
+  .ml-flag { position: absolute; top: 8px; right: 4px; font-size: 1.8rem; }
+  .ml-slots { display: flex; gap: 8px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+  .ml-slot {
+    min-width: 52px;
+    min-height: 56px;
+    border-bottom: 4px solid #805ad5;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #553c9a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ml-slot-bad { color: #e53e3e; border-bottom-color: #e53e3e; }
+  .ml-tiles { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .ml-letter {
+    min-width: 56px;
+    min-height: 56px;
+    font-size: 1.6rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    background: #d6bcfa;
+    color: #44337a;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ml-letter:active { background: #b794f4; }
+  .ml-badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .ml-badge {
+    background: #fefcbf;
+    border: 2px solid #d69e2e;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-weight: bold;
+    color: #744210;
+  }
+  .ml-badge-locked { background: #edf2f7; border-color: #a0aec0; color: #718096; }
+  .ml-map { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin: 8px 0; font-size: 1.8rem; }
+  .ml-map-node { filter: grayscale(1); opacity: 0.6; }
+  .ml-map-node.ml-node-on { filter: none; opacity: 1; }
+  .ml-note { color: #4a5568; font-size: 0.95rem; margin-bottom: 8px; }
+
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script src="enhancements.js"></script>
+</head>
+<body>
+  <button id="mlDashBtn" class="ml-dash-btn" onclick="mlGoDashboard()" style="display:none" aria-label="Back to dashboard">🏠 Dashboard</button>
+<div id="nameGate" style="display:none; position:fixed; inset:0; z-index:10000; background:linear-gradient(135deg,#fff9e6,#ffe8f0); align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:24px;">
+  <div style="max-width:520px; background:#fff; border-radius:24px; padding:28px; box-shadow:0 8px 24px rgba(0,0,0,0.15);">
+    <div style="font-size:3rem;">🌟</div>
+    <h2 style="color:#6b46c1; margin:8px 0;">Hi! I'm Miss Lily!</h2>
+    <p style="font-size:1.25rem; color:#4a5568; margin:8px 0 16px;">What's your name?</p>
+    <input id="childNameInput" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="Type your name" style="font-size:1.6rem; padding:12px 16px; border:4px solid #d6bcfa; border-radius:14px; width:90%; text-align:center; color:#44337a;">
+    <button id="nameGateStart" style="display:block; margin:16px auto 0; font-size:1.4rem; font-weight:bold; color:#fff; background:#805ad5; border:none; border-radius:16px; padding:14px 32px; min-height:60px; touch-action:manipulation; cursor:pointer;">🚀 Let's learn!</button>
+    <p style="font-size:0.9rem; color:#718096; margin:12px 0 0;">Grown-ups: a grown-up should type the child's name here.</p>
+  </div>
+</div>
+<div class="container">
+  <div class="header">
+    <h1 id="appTitle">🌟 Math Tutor 🌟</h1>
+    <p>Learning with Miss Lily</p>
+  </div>
+
+  <div class="audio-unlock-banner" id="audioUnlockBanner" onclick="unlockAndPlayPending()">
+    🔊 Tap here so Miss Lily can talk out loud!
+  </div>
+
+  <div class="teacher-section">
+    <div class="avatar-stage" id="avatarStage">
+      <img src="teacher.jpg" alt="Miss Lily" id="teacherImg">
+      <video id="talkVideo" playsinline preload="auto" poster="teacher.jpg"></video>
+    </div>
+    <div class="speech-bubble">
+      <div class="speech-text" id="speechText">Hi! I'm Miss Lily. Ready to do some fun math together? Tap a topic or talk to me!</div>
+      <div class="controls">
+        <!-- Microphone panel -->
+        <div id="micPanel" style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+          <span id="micStatus" style="font-size:0.9rem;">Mic: idle</span>
+          <div id="micMeterBar" class="mic-meter" style="width:120px; height:8px; background:#ddd; position:relative; border-radius:4px; overflow:hidden;">
+            <div class="fill" style="height:100%; width:0%; background:#4CAF50;"></div>
+          </div>
+          <select id="micDeviceSelect" style="font-size:0.9rem; padding:2px;">
+            <option value="default">Default mic</option>
+          </select>
+          <button class="btn-secondary" id="micTestBtn" style="font-size:0.8rem; padding:4px 6px;">Test 🎤</button>
+        </div>
+        <button class="btn-primary" id="micBtn" onclick="startListening()">🎤 Talk to Miss Lily</button>
+        <button class="btn-secondary" onclick="speakText()">🔊 Hear again</button>
+        <button class="btn-warning" onclick="nextProblem()">➡️ Next question</button>
+        <button class="btn-danger" onclick="focusMe()">Focus!</button>
+      </div>
+      <div class="ask-row">
+        <input type="text" id="askInput" placeholder="Ask Miss Lily anything (e.g. 'What is 14 + 9?' or 'Give me a hint')" onkeydown="if(event.key==='Enter') askMissLilyText()">
+        <button class="btn-purple" onclick="askMissLilyText()">Ask</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+  <div class="lesson-area">
+    <div class="topics" id="topicMenu">
+      <button class="topic-btn" onclick="startTopic('measuring')">📏 Measuring</button>
+      <button class="topic-btn" onclick="startTopic('numberline')">🔢 Number Lines</button>
+      <button class="topic-btn" onclick="startTopic('barmodel')">📊 Bar Models</button>
+      <button class="topic-btn" onclick="startTopic('addsub')">➕➖ Add & Subtract</button>
+      <button class="topic-btn" onclick="startTopic('wordproblems')">📝 Word Problems</button>
+      <button class="topic-btn" onclick="startTopic('placevalue')">💯 Place Value</button>
+      <button class="topic-btn" onclick="startTopic('time')">⏰ Time</button>
+      <button class="topic-btn" onclick="startTopic('money')">💰 Money</button>
+      <button class="topic-btn" onclick="startTopic('shapes')">🔷 Shapes</button>
+      <button class="topic-btn" onclick="startTopic('skipcount')">⏭️ Skip Counting</button>
+      <button class="topic-btn" onclick="startTopic('fractions')">🍕 Fractions</button>
+      <button class="topic-btn" onclick="startTopic('data')">📊 Data & Graphs</button>
+    </div>
+    <div class="ml-games">
+      <div class="ml-games-bar">
+        <h2>🎮 Miss Lily's Games</h2>
+        <div class="ml-stars-header" id="mlStarsHeader">⭐ 0</div>
+      </div>
+      <div class="ml-games-menu">
+        <button class="ml-game-btn ml-g1" onclick="startQuizQuest()">🗺️ Quiz Quest</button>
+        <button class="ml-game-btn ml-g2" onclick="startMatchIt()">🧩 Match It</button>
+        <button class="ml-game-btn ml-g3" onclick="startMathRace()">🏁 Math Race</button>
+        <button class="ml-game-btn ml-g4" onclick="startWordBuilder()">🐝 Word Builder</button>
+        <button class="ml-game-btn ml-g5" onclick="showRewards()">⭐ Rewards</button>
+      </div>
+      <div id="mlGameArea"></div>
+    </div>
+
+    <div id="problemArea" class="hidden"></div>
+    <div class="progress" id="progressStars"></div>
+  </div>
+</div>
+<script>
+// Optional live-streaming & LLM chat hooks (see LIVE_STREAMING_SIMLI.md)
+const LIVE_AVATAR_CONFIG = {
+  enabled: false,
+  tokenEndpoint: '/api/simli-token',
+  ttsEndpoint: '/api/tts',
+  chatEndpoint: '' // optional '/api/chat' if adding a backend LLM later
+};
+
+const TOPIC_NAMES = {
+  measuring: 'Measuring Length',
+  numberline: 'Number Lines',
+  barmodel: 'Bar Models',
+  addsub: 'Add & Subtract',
+  wordproblems: 'Word Problems',
+  placevalue: 'Place Value',
+  time: 'Time',
+  money: 'Money',
+  shapes: 'Shapes',
+  skipcount: 'Skip Counting'
+};
+
+const TOPIC_INTROS = {
+  measuring: "Let's practice measuring length! Remember, we use centimeters and inches, and we estimate first.",
+  numberline: "Number lines help us see addition and subtraction. Let's jump along the line!",
+  barmodel: "Bar models help us see the parts and the whole. Let's draw with our minds!",
+  addsub: "Let's practice adding and subtracting. You're getting so good at this!",
+  wordproblems: "Word problems are like little stories with numbers. Let's solve them!",
+  placevalue: "Place value helps us understand big numbers. Hundreds, tens, and ones!",
+  time: "Let's learn about telling time on the clock!",
+  money: "Money math is fun! We use dollars and cents.",
+  shapes: "Shapes are all around us. Let's learn about sides and corners!",
+  skipcount: "Skip counting helps us count faster. By twos, fives, and tens!"
+};
+
+const problems = {
+  measuring: [
+    {
+      type: 'choice',
+      q: "Leo's skateboard is about how long?",
+      options: ['About 3 inches', 'About 3 feet', 'About 3 meters', 'About 3 centimeters'],
+      answer: 1,
+      explain: 'A skateboard is roughly the length of a small child standing, so about 3 feet is the best estimate!',
+      hint: 'Think about how big a real skateboard is compared to a ruler (1 foot) or your thumb (1 inch).',
+      steps: [
+        '1 inch is about the width of a thumb—3 inches is tiny, like a crayon!',
+        '1 foot is the length of a standard classroom ruler.',
+        'A skateboard is about 3 rulers lined up end-to-end: about 3 feet long!'
+      ],
+      visual: { kind: 'ruler', label: 'Skateboard ≈ 3 feet (3 rulers)', units: 3, unitName: 'ft' }
+    },
+    {
+      type: 'number',
+      q: 'A dolphin sticker is measured with paper clips. Each paper clip is about 1 cm. The sticker covers 5 paper clips. How long is it?',
+      answer: 5,
+      unit: 'centimeters',
+      explain: 'If each paper clip is 1 cm and it takes 5 of them, the sticker is 5 centimeters long!',
+      hint: 'Count the paper clips: each one equals 1 centimeter.',
+      steps: [
+        'Each paper clip is 1 centimeter (1 cm).',
+        'Count 5 paper clips lined up along the sticker: 1, 2, 3, 4, 5.',
+        '5 paper clips × 1 cm = 5 centimeters!'
+      ],
+      visual: { kind: 'ruler', label: 'Dolphin sticker = 5 paper clips (5 cm)', units: 5, unitName: 'cm' }
+    },
+    {
+      "type": "number",
+      "q": "A jump rope is 3 meters long. How many centimeters is that?",
+      "answer": 300,
+      "unit": "centimeters",
+      "explain": "1 meter = 100 centimeters. A jump rope is 3 meters long. centimeters: = 300 centimeters.",
+      "hint": "Remember: 1 meter = 100 centimeters.",
+      "steps": [
+        "Remember the rule: 1 meter = 100 centimeters.",
+        "Apply it to the measurement in the question.",
+        "The answer is 300 centimeters!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "jump rope = 300 centimeters",
+        "units": 300,
+        "unitName": "ce"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A marker is 8 centimeters long. How many millimeters is that?",
+      "answer": 80,
+      "unit": "millimeters",
+      "explain": "1 cm = 10 mm. A marker is 8 centimeters long. millimeters: = 80 millimeters.",
+      "hint": "Remember: 1 cm = 10 mm.",
+      "steps": [
+        "Remember the rule: 1 cm = 10 mm.",
+        "Apply it to the measurement in the question.",
+        "The answer is 80 millimeters!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "marker = 80 millimeters",
+        "units": 80,
+        "unitName": "mi"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A board is 4 feet long. How many inches is that?",
+      "answer": 48,
+      "unit": "inches",
+      "explain": "1 foot = 12 inches. A board is 4 feet long. inches: = 48 inches.",
+      "hint": "Remember: 1 foot = 12 inches.",
+      "steps": [
+        "Remember the rule: 1 foot = 12 inches.",
+        "Apply it to the measurement in the question.",
+        "The answer is 48 inches!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "board = 48 inches",
+        "units": 48,
+        "unitName": "in"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A race is 500 meters long. How many kilometers is that?",
+      "answer": 0.5,
+      "unit": "kilometers",
+      "explain": "1 km = 1000 m. A race is 500 meters long. kilometers: = 0.5 kilometers.",
+      "hint": "Remember: 1 km = 1000 m.",
+      "steps": [
+        "Remember the rule: 1 km = 1000 m.",
+        "Apply it to the measurement in the question.",
+        "The answer is 0.5 kilometers!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "race = 0.5 kilometers",
+        "units": 0.5,
+        "unitName": "ki"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A ribbon is 5 meters long. How many centimeters is that?",
+      "answer": 500,
+      "unit": "centimeters",
+      "explain": "1 m = 100 cm. A ribbon is 5 meters long. centimeters: = 500 centimeters.",
+      "hint": "Remember: 1 m = 100 cm.",
+      "steps": [
+        "Remember the rule: 1 m = 100 cm.",
+        "Apply it to the measurement in the question.",
+        "The answer is 500 centimeters!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "ribbon = 500 centimeters",
+        "units": 500,
+        "unitName": "ce"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A crayon is 9 centimeters long. How many millimeters is that?",
+      "answer": 90,
+      "unit": "millimeters",
+      "explain": "1 cm = 10 mm. A crayon is 9 centimeters long. millimeters: = 90 millimeters.",
+      "hint": "Remember: 1 cm = 10 mm.",
+      "steps": [
+        "Remember the rule: 1 cm = 10 mm.",
+        "Apply it to the measurement in the question.",
+        "The answer is 90 millimeters!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "crayon = 90 millimeters",
+        "units": 90,
+        "unitName": "mi"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A shelf is 6 feet long. How many inches is that?",
+      "answer": 72,
+      "unit": "inches",
+      "explain": "1 ft = 12 in. A shelf is 6 feet long. inches: = 72 inches.",
+      "hint": "Remember: 1 ft = 12 in.",
+      "steps": [
+        "Remember the rule: 1 ft = 12 in.",
+        "Apply it to the measurement in the question.",
+        "The answer is 72 inches!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "shelf = 72 inches",
+        "units": 72,
+        "unitName": "in"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A walking path is 2 kilometers long. How many meters is that?",
+      "answer": 2000,
+      "unit": "meters",
+      "explain": "1 km = 1000 m. A walking path is 2 kilometers long. meters: = 2000 meters.",
+      "hint": "Remember: 1 km = 1000 m.",
+      "steps": [
+        "Remember the rule: 1 km = 1000 m.",
+        "Apply it to the measurement in the question.",
+        "The answer is 2000 meters!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "walking path = 2000 meters",
+        "units": 2000,
+        "unitName": "me"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A shoelace is 60 centimeters long. How many millimeters is that?",
+      "answer": 600,
+      "unit": "millimeters",
+      "explain": "1 cm = 10 mm. A shoelace is 60 centimeters long. millimeters: = 600 millimeters.",
+      "hint": "Remember: 1 cm = 10 mm.",
+      "steps": [
+        "Remember the rule: 1 cm = 10 mm.",
+        "Apply it to the measurement in the question.",
+        "The answer is 600 millimeters!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "shoelace = 600 millimeters",
+        "units": 600,
+        "unitName": "mi"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A fence is 10 feet long. How many inches is that?",
+      "answer": 120,
+      "unit": "inches",
+      "explain": "1 ft = 12 in. A fence is 10 feet long. inches: = 120 inches.",
+      "hint": "Remember: 1 ft = 12 in.",
+      "steps": [
+        "Remember the rule: 1 ft = 12 in.",
+        "Apply it to the measurement in the question.",
+        "The answer is 120 inches!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "fence = 120 inches",
+        "units": 120,
+        "unitName": "in"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A pool is 20 meters long. How many centimeters is that?",
+      "answer": 2000,
+      "unit": "centimeters",
+      "explain": "1 m = 100 cm. A pool is 20 meters long. centimeters: = 2000 centimeters.",
+      "hint": "Remember: 1 m = 100 cm.",
+      "steps": [
+        "Remember the rule: 1 m = 100 cm.",
+        "Apply it to the measurement in the question.",
+        "The answer is 2000 centimeters!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "pool = 2000 centimeters",
+        "units": 2000,
+        "unitName": "ce"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A hiking trail is 3 kilometers long. How many meters is that?",
+      "answer": 3000,
+      "unit": "meters",
+      "explain": "1 km = 1000 m. A hiking trail is 3 kilometers long. meters: = 3000 meters.",
+      "hint": "Remember: 1 km = 1000 m.",
+      "steps": [
+        "Remember the rule: 1 km = 1000 m.",
+        "Apply it to the measurement in the question.",
+        "The answer is 3000 meters!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "hiking trail = 3000 meters",
+        "units": 3000,
+        "unitName": "me"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A bookmark is 15 centimeters long. How many millimeters is that?",
+      "answer": 150,
+      "unit": "millimeters",
+      "explain": "1 cm = 10 mm. A bookmark is 15 centimeters long. millimeters: = 150 millimeters.",
+      "hint": "Remember: 1 cm = 10 mm.",
+      "steps": [
+        "Remember the rule: 1 cm = 10 mm.",
+        "Apply it to the measurement in the question.",
+        "The answer is 150 millimeters!"
+      ],
+      "visual": {
+        "kind": "ruler",
+        "label": "bookmark = 150 millimeters",
+        "units": 150,
+        "unitName": "mi"
+      }
+    }
+  ],
+  numberline: [
+    {
+      type: 'number',
+      q: 'Start at 4. Jump forward 3. Where do you land?',
+      answer: 7,
+      explain: '4 + 3 = 7. You land on 7!',
+      hint: 'Put your finger on 4 on a number line, then hop forward 3 spaces.',
+      steps: [
+        'Start at 4 on the number line.',
+        'Make 3 hops to the right: 4 → 5 → 6 → 7.',
+        'You land on 7, because 4 + 3 = 7!'
+      ],
+      visual: { kind: 'numberline', min: 0, max: 10, start: 4, jumps: 3 }
+    },
+    {
+      type: 'number',
+      q: 'Start at 12. Jump back 4. Where do you land?',
+      answer: 8,
+      explain: '12 - 4 = 8. You land on 8!',
+      hint: 'Start on 12 and count backwards 4 hops.',
+      steps: [
+        'Start at 12 on the number line.',
+        'Hop backwards 4 times: 12 → 11 → 10 → 9 → 8.',
+        'You land on 8, because 12 − 4 = 8!'
+      ],
+      visual: { kind: 'numberline', min: 5, max: 15, start: 12, jumps: -4 }
+    },
+    {
+      "type": "number",
+      "q": "Start at 2. Jump forward 2. Where do you land?",
+      "answer": 4,
+      "explain": "2 + 2 = 4. You land on 4!",
+      "hint": "Put your finger on 2 and hop 2 spaces to the right.",
+      "steps": [
+        "Start at 2 on the number line.",
+        "Hop 2 times forward: 3 → 4.",
+        "You land on 4!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 0,
+        "max": 12,
+        "start": 2,
+        "jumps": 2
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 5. Jump back 4. Where do you land?",
+      "answer": 1,
+      "explain": "5 − 4 = 1. You land on 1!",
+      "hint": "Put your finger on 5 and hop 4 spaces to the left.",
+      "steps": [
+        "Start at 5 on the number line.",
+        "Hop 4 times backward: 4 → 3 → 2 → 1.",
+        "You land on 1!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 0,
+        "max": 9,
+        "start": 5,
+        "jumps": -4
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 8. Jump forward 6. Where do you land?",
+      "answer": 14,
+      "explain": "8 + 6 = 14. You land on 14!",
+      "hint": "Put your finger on 8 and hop 6 spaces to the right.",
+      "steps": [
+        "Start at 8 on the number line.",
+        "Hop 6 times forward: 9 → 10 → 11 → 12 → 13 → 14.",
+        "You land on 14!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 6,
+        "max": 22,
+        "start": 8,
+        "jumps": 6
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 11. Jump back 3. Where do you land?",
+      "answer": 8,
+      "explain": "11 − 3 = 8. You land on 8!",
+      "hint": "Put your finger on 11 and hop 3 spaces to the left.",
+      "steps": [
+        "Start at 11 on the number line.",
+        "Hop 3 times backward: 10 → 9 → 8.",
+        "You land on 8!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 0,
+        "max": 16,
+        "start": 11,
+        "jumps": -3
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 2. Jump forward 5. Where do you land?",
+      "answer": 7,
+      "explain": "2 + 5 = 7. You land on 7!",
+      "hint": "Put your finger on 2 and hop 5 spaces to the right.",
+      "steps": [
+        "Start at 2 on the number line.",
+        "Hop 5 times forward: 3 → 4 → 5 → 6 → 7.",
+        "You land on 7!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 0,
+        "max": 15,
+        "start": 2,
+        "jumps": 5
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 5. Jump back 2. Where do you land?",
+      "answer": 3,
+      "explain": "5 − 2 = 3. You land on 3!",
+      "hint": "Put your finger on 5 and hop 2 spaces to the left.",
+      "steps": [
+        "Start at 5 on the number line.",
+        "Hop 2 times backward: 4 → 3.",
+        "You land on 3!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 0,
+        "max": 11,
+        "start": 5,
+        "jumps": -2
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 8. Jump forward 4. Where do you land?",
+      "answer": 12,
+      "explain": "8 + 4 = 12. You land on 12!",
+      "hint": "Put your finger on 8 and hop 4 spaces to the right.",
+      "steps": [
+        "Start at 8 on the number line.",
+        "Hop 4 times forward: 9 → 10 → 11 → 12.",
+        "You land on 12!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 4,
+        "max": 20,
+        "start": 8,
+        "jumps": 4
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 11. Jump back 6. Where do you land?",
+      "answer": 5,
+      "explain": "11 − 6 = 5. You land on 5!",
+      "hint": "Put your finger on 11 and hop 6 spaces to the left.",
+      "steps": [
+        "Start at 11 on the number line.",
+        "Hop 6 times backward: 10 → 9 → 8 → 7 → 6 → 5.",
+        "You land on 5!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 0,
+        "max": 13,
+        "start": 11,
+        "jumps": -6
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 2. Jump forward 3. Where do you land?",
+      "answer": 5,
+      "explain": "2 + 3 = 5. You land on 5!",
+      "hint": "Put your finger on 2 and hop 3 spaces to the right.",
+      "steps": [
+        "Start at 2 on the number line.",
+        "Hop 3 times forward: 3 → 4 → 5.",
+        "You land on 5!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 0,
+        "max": 13,
+        "start": 2,
+        "jumps": 3
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 5. Jump back 5. Where do you land?",
+      "answer": 0,
+      "explain": "5 − 5 = 0. You land on 0!",
+      "hint": "Put your finger on 5 and hop 5 spaces to the left.",
+      "steps": [
+        "Start at 5 on the number line.",
+        "Hop 5 times backward: 4 → 3 → 2 → 1 → 0.",
+        "You land on 0!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 0,
+        "max": 8,
+        "start": 5,
+        "jumps": -5
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 8. Jump forward 2. Where do you land?",
+      "answer": 10,
+      "explain": "8 + 2 = 10. You land on 10!",
+      "hint": "Put your finger on 8 and hop 2 spaces to the right.",
+      "steps": [
+        "Start at 8 on the number line.",
+        "Hop 2 times forward: 9 → 10.",
+        "You land on 10!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 2,
+        "max": 18,
+        "start": 8,
+        "jumps": 2
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 11. Jump back 4. Where do you land?",
+      "answer": 7,
+      "explain": "11 − 4 = 7. You land on 7!",
+      "hint": "Put your finger on 11 and hop 4 spaces to the left.",
+      "steps": [
+        "Start at 11 on the number line.",
+        "Hop 4 times backward: 10 → 9 → 8 → 7.",
+        "You land on 7!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 0,
+        "max": 15,
+        "start": 11,
+        "jumps": -4
+      }
+    },
+    {
+      "type": "number",
+      "q": "Start at 2. Jump forward 6. Where do you land?",
+      "answer": 8,
+      "explain": "2 + 6 = 8. You land on 8!",
+      "hint": "Put your finger on 2 and hop 6 spaces to the right.",
+      "steps": [
+        "Start at 2 on the number line.",
+        "Hop 6 times forward: 3 → 4 → 5 → 6 → 7 → 8.",
+        "You land on 8!"
+      ],
+      "visual": {
+        "kind": "numberline",
+        "min": 0,
+        "max": 16,
+        "start": 2,
+        "jumps": 6
+      }
+    }
+  ],
+  barmodel: [
+    {
+      type: 'number',
+      q: 'There are 8 red apples and 5 green apples. How many apples in total?',
+      answer: 13,
+      explain: '8 + 5 = 13. The whole is 13 apples.',
+      hint: 'Put the two parts (8 and 5) together to find the whole bar!',
+      steps: [
+        'Part 1 is 8 red apples. Part 2 is 5 green apples.',
+        'To find the whole, add the two parts: 8 + 5.',
+        'Make a ten: 8 + 2 = 10, plus 3 more = 13 apples!'
+      ],
+      visual: { kind: 'barmodel', whole: '13 apples total', parts: [{ label: '8 red', val: 8, color: '#e53e3e' }, { label: '5 green', val: 5, color: '#38a169' }] }
+    },
+    {
+      "type": "number",
+      "q": "There are 3 red blocks and 2 blue blocks. How many blocks in total?",
+      "answer": 5,
+      "explain": "3 + 2 = 5. The whole is 5 blocks.",
+      "hint": "Put the two parts together to find the whole!",
+      "steps": [
+        "Part 1 is 3 red blocks. Part 2 is 2 blue blocks.",
+        "To find the whole, add: 3 + 2.",
+        "3 + 2 = 5 blocks!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "5 blocks",
+        "parts": [
+          {
+            "label": "3 red",
+            "val": 3,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "2 blue",
+            "val": 2,
+            "color": "#3182ce"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "The whole is 13. One part is 8. What is the missing part?",
+      "answer": 5,
+      "explain": "13 − 8 = 5. The missing part is 5.",
+      "hint": "Whole minus the part you know equals the missing part!",
+      "steps": [
+        "The whole bar is 13.",
+        "One part is 8.",
+        "Subtract: 13 − 8 = 5!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "13",
+        "parts": [
+          {
+            "label": "8",
+            "val": 8,
+            "color": "#805ad5"
+          },
+          {
+            "label": "?",
+            "val": 5,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 4 red blocks and 8 blue blocks. How many blocks in total?",
+      "answer": 12,
+      "explain": "4 + 8 = 12. The whole is 12 blocks.",
+      "hint": "Put the two parts together to find the whole!",
+      "steps": [
+        "Part 1 is 4 red blocks. Part 2 is 8 blue blocks.",
+        "To find the whole, add: 4 + 8.",
+        "4 + 8 = 12 blocks!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "12 blocks",
+        "parts": [
+          {
+            "label": "4 red",
+            "val": 4,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "8 blue",
+            "val": 8,
+            "color": "#3182ce"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "The whole is 12. One part is 9. What is the missing part?",
+      "answer": 3,
+      "explain": "12 − 9 = 3. The missing part is 3.",
+      "hint": "Whole minus the part you know equals the missing part!",
+      "steps": [
+        "The whole bar is 12.",
+        "One part is 9.",
+        "Subtract: 12 − 9 = 3!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "12",
+        "parts": [
+          {
+            "label": "9",
+            "val": 9,
+            "color": "#805ad5"
+          },
+          {
+            "label": "?",
+            "val": 3,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 5 red blocks and 6 blue blocks. How many blocks in total?",
+      "answer": 11,
+      "explain": "5 + 6 = 11. The whole is 11 blocks.",
+      "hint": "Put the two parts together to find the whole!",
+      "steps": [
+        "Part 1 is 5 red blocks. Part 2 is 6 blue blocks.",
+        "To find the whole, add: 5 + 6.",
+        "5 + 6 = 11 blocks!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "11 blocks",
+        "parts": [
+          {
+            "label": "5 red",
+            "val": 5,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "6 blue",
+            "val": 6,
+            "color": "#3182ce"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "The whole is 19. One part is 10. What is the missing part?",
+      "answer": 9,
+      "explain": "19 − 10 = 9. The missing part is 9.",
+      "hint": "Whole minus the part you know equals the missing part!",
+      "steps": [
+        "The whole bar is 19.",
+        "One part is 10.",
+        "Subtract: 19 − 10 = 9!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "19",
+        "parts": [
+          {
+            "label": "10",
+            "val": 10,
+            "color": "#805ad5"
+          },
+          {
+            "label": "?",
+            "val": 9,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 6 red blocks and 4 blue blocks. How many blocks in total?",
+      "answer": 10,
+      "explain": "6 + 4 = 10. The whole is 10 blocks.",
+      "hint": "Put the two parts together to find the whole!",
+      "steps": [
+        "Part 1 is 6 red blocks. Part 2 is 4 blue blocks.",
+        "To find the whole, add: 6 + 4.",
+        "6 + 4 = 10 blocks!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "10 blocks",
+        "parts": [
+          {
+            "label": "6 red",
+            "val": 6,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "4 blue",
+            "val": 4,
+            "color": "#3182ce"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "The whole is 18. One part is 11. What is the missing part?",
+      "answer": 7,
+      "explain": "18 − 11 = 7. The missing part is 7.",
+      "hint": "Whole minus the part you know equals the missing part!",
+      "steps": [
+        "The whole bar is 18.",
+        "One part is 11.",
+        "Subtract: 18 − 11 = 7!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "18",
+        "parts": [
+          {
+            "label": "11",
+            "val": 11,
+            "color": "#805ad5"
+          },
+          {
+            "label": "?",
+            "val": 7,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 7 red blocks and 2 blue blocks. How many blocks in total?",
+      "answer": 9,
+      "explain": "7 + 2 = 9. The whole is 9 blocks.",
+      "hint": "Put the two parts together to find the whole!",
+      "steps": [
+        "Part 1 is 7 red blocks. Part 2 is 2 blue blocks.",
+        "To find the whole, add: 7 + 2.",
+        "7 + 2 = 9 blocks!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "9 blocks",
+        "parts": [
+          {
+            "label": "7 red",
+            "val": 7,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "2 blue",
+            "val": 2,
+            "color": "#3182ce"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "The whole is 8. One part is 3. What is the missing part?",
+      "answer": 5,
+      "explain": "8 − 3 = 5. The missing part is 5.",
+      "hint": "Whole minus the part you know equals the missing part!",
+      "steps": [
+        "The whole bar is 8.",
+        "One part is 3.",
+        "Subtract: 8 − 3 = 5!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "8",
+        "parts": [
+          {
+            "label": "3",
+            "val": 3,
+            "color": "#805ad5"
+          },
+          {
+            "label": "?",
+            "val": 5,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 8 red blocks and 8 blue blocks. How many blocks in total?",
+      "answer": 16,
+      "explain": "8 + 8 = 16. The whole is 16 blocks.",
+      "hint": "Put the two parts together to find the whole!",
+      "steps": [
+        "Part 1 is 8 red blocks. Part 2 is 8 blue blocks.",
+        "To find the whole, add: 8 + 8.",
+        "8 + 8 = 16 blocks!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "16 blocks",
+        "parts": [
+          {
+            "label": "8 red",
+            "val": 8,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "8 blue",
+            "val": 8,
+            "color": "#3182ce"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "The whole is 7. One part is 4. What is the missing part?",
+      "answer": 3,
+      "explain": "7 − 4 = 3. The missing part is 3.",
+      "hint": "Whole minus the part you know equals the missing part!",
+      "steps": [
+        "The whole bar is 7.",
+        "One part is 4.",
+        "Subtract: 7 − 4 = 3!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "7",
+        "parts": [
+          {
+            "label": "4",
+            "val": 4,
+            "color": "#805ad5"
+          },
+          {
+            "label": "?",
+            "val": 3,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 9 red blocks and 6 blue blocks. How many blocks in total?",
+      "answer": 15,
+      "explain": "9 + 6 = 15. The whole is 15 blocks.",
+      "hint": "Put the two parts together to find the whole!",
+      "steps": [
+        "Part 1 is 9 red blocks. Part 2 is 6 blue blocks.",
+        "To find the whole, add: 9 + 6.",
+        "9 + 6 = 15 blocks!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "15 blocks",
+        "parts": [
+          {
+            "label": "9 red",
+            "val": 9,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "6 blue",
+            "val": 6,
+            "color": "#3182ce"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "The whole is 14. One part is 5. What is the missing part?",
+      "answer": 9,
+      "explain": "14 − 5 = 9. The missing part is 9.",
+      "hint": "Whole minus the part you know equals the missing part!",
+      "steps": [
+        "The whole bar is 14.",
+        "One part is 5.",
+        "Subtract: 14 − 5 = 9!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "14",
+        "parts": [
+          {
+            "label": "5",
+            "val": 5,
+            "color": "#805ad5"
+          },
+          {
+            "label": "?",
+            "val": 9,
+            "color": "#38a169"
+          }
+        ]
+      }
+    }
+  ],
+  addsub: [
+    {
+      type: 'number',
+      q: 'What is 23 + 15?',
+      answer: 38,
+      explain: '23 + 15 = 38.',
+      hint: 'Add the ones first (3 + 5), then add the tens (20 + 10)!',
+      steps: [
+        'Line up Tens and Ones: 23 has 2 tens and 3 ones; 15 has 1 ten and 5 ones.',
+        'Add the ones: 3 + 5 = 8.',
+        'Add the tens: 2 tens + 1 ten = 3 tens (30).',
+        'Put them together: 30 + 8 = 38!'
+      ],
+      visual: { kind: 'column', a: 23, b: 15, op: '+', result: 38 }
+    },
+    {
+      type: 'number',
+      q: 'What is 40 - 12?',
+      answer: 28,
+      explain: '40 - 12 = 28.',
+      hint: 'Subtract 10 first (40 - 10 = 30), then subtract 2 more!',
+      steps: [
+        'Break 12 into 10 and 2.',
+        'First subtract 10: 40 − 10 = 30.',
+        'Now subtract the remaining 2: 30 − 2 = 28!'
+      ],
+      visual: { kind: 'column', a: 40, b: 12, op: '−', result: 28 }
+    },
+    {
+      "type": "number",
+      "q": "What is 21 + 11?",
+      "answer": 32,
+      "explain": "21 + 11 = 32.",
+      "hint": "Add the ones first, then the tens!",
+      "steps": [
+        "Line up the numbers: 21 has 2 tens and 1 ones; 11 has 1 tens and 1 ones.",
+        "Add the ones: 1 + 1 = 2.",
+        "Add the tens: 20 + 10 = 30.",
+        "Put them together: 32 = 32!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 21,
+        "b": 11,
+        "op": "+",
+        "result": 32
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 37 − 16?",
+      "answer": 21,
+      "explain": "37 − 16 = 21.",
+      "hint": "Subtract the tens first, then the ones!",
+      "steps": [
+        "Line up the numbers: 37 has 3 tens and 7 ones; 16 has 1 tens and 6 ones.",
+        "Subtract the tens: 30 − 10 = 20.",
+        "Subtract the ones: 7 − 6 = 1.",
+        "Put them together: 21!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 37,
+        "b": 16,
+        "op": "−",
+        "result": 21
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 35 + 21?",
+      "answer": 56,
+      "explain": "35 + 21 = 56.",
+      "hint": "Add the ones first, then the tens!",
+      "steps": [
+        "Line up the numbers: 35 has 3 tens and 5 ones; 21 has 2 tens and 1 ones.",
+        "Add the ones: 5 + 1 = 6.",
+        "Add the tens: 30 + 20 = 50.",
+        "Put them together: 56 = 56!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 35,
+        "b": 21,
+        "op": "+",
+        "result": 56
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 66 − 26?",
+      "answer": 40,
+      "explain": "66 − 26 = 40.",
+      "hint": "Subtract the tens first, then the ones!",
+      "steps": [
+        "Line up the numbers: 66 has 6 tens and 6 ones; 26 has 2 tens and 6 ones.",
+        "Subtract the tens: 60 − 20 = 40.",
+        "Subtract the ones: 6 − 6 = 0.",
+        "Put them together: 40!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 66,
+        "b": 26,
+        "op": "−",
+        "result": 40
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 49 + 31?",
+      "answer": 80,
+      "explain": "49 + 31 = 80.",
+      "hint": "Add the ones first, then the tens!",
+      "steps": [
+        "Line up the numbers: 49 has 4 tens and 9 ones; 31 has 3 tens and 1 ones.",
+        "Add the ones: 9 + 1 = 10.",
+        "Add the tens: 40 + 30 = 70.",
+        "Put them together: 80 = 80!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 49,
+        "b": 31,
+        "op": "+",
+        "result": 80
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 58 − 36?",
+      "answer": 22,
+      "explain": "58 − 36 = 22.",
+      "hint": "Subtract the tens first, then the ones!",
+      "steps": [
+        "Line up the numbers: 58 has 5 tens and 8 ones; 36 has 3 tens and 6 ones.",
+        "Subtract the tens: 50 − 30 = 20.",
+        "Subtract the ones: 8 − 6 = 2.",
+        "Put them together: 22!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 58,
+        "b": 36,
+        "op": "−",
+        "result": 22
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 63 + 11?",
+      "answer": 74,
+      "explain": "63 + 11 = 74.",
+      "hint": "Add the ones first, then the tens!",
+      "steps": [
+        "Line up the numbers: 63 has 6 tens and 3 ones; 11 has 1 tens and 1 ones.",
+        "Add the ones: 3 + 1 = 4.",
+        "Add the tens: 60 + 10 = 70.",
+        "Put them together: 74 = 74!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 63,
+        "b": 11,
+        "op": "+",
+        "result": 74
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 57 − 16?",
+      "answer": 41,
+      "explain": "57 − 16 = 41.",
+      "hint": "Subtract the tens first, then the ones!",
+      "steps": [
+        "Line up the numbers: 57 has 5 tens and 7 ones; 16 has 1 tens and 6 ones.",
+        "Subtract the tens: 50 − 10 = 40.",
+        "Subtract the ones: 7 − 6 = 1.",
+        "Put them together: 41!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 57,
+        "b": 16,
+        "op": "−",
+        "result": 41
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 77 + 21?",
+      "answer": 98,
+      "explain": "77 + 21 = 98.",
+      "hint": "Add the ones first, then the tens!",
+      "steps": [
+        "Line up the numbers: 77 has 7 tens and 7 ones; 21 has 2 tens and 1 ones.",
+        "Add the ones: 7 + 1 = 8.",
+        "Add the tens: 70 + 20 = 90.",
+        "Put them together: 98 = 98!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 77,
+        "b": 21,
+        "op": "+",
+        "result": 98
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 46 − 26?",
+      "answer": 20,
+      "explain": "46 − 26 = 20.",
+      "hint": "Subtract the tens first, then the ones!",
+      "steps": [
+        "Line up the numbers: 46 has 4 tens and 6 ones; 26 has 2 tens and 6 ones.",
+        "Subtract the tens: 40 − 20 = 20.",
+        "Subtract the ones: 6 − 6 = 0.",
+        "Put them together: 20!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 46,
+        "b": 26,
+        "op": "−",
+        "result": 20
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 31 + 31?",
+      "answer": 62,
+      "explain": "31 + 31 = 62.",
+      "hint": "Add the ones first, then the tens!",
+      "steps": [
+        "Line up the numbers: 31 has 3 tens and 1 ones; 31 has 3 tens and 1 ones.",
+        "Add the ones: 1 + 1 = 2.",
+        "Add the tens: 30 + 30 = 60.",
+        "Put them together: 62 = 62!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 31,
+        "b": 31,
+        "op": "+",
+        "result": 62
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 78 − 36?",
+      "answer": 42,
+      "explain": "78 − 36 = 42.",
+      "hint": "Subtract the tens first, then the ones!",
+      "steps": [
+        "Line up the numbers: 78 has 7 tens and 8 ones; 36 has 3 tens and 6 ones.",
+        "Subtract the tens: 70 − 30 = 40.",
+        "Subtract the ones: 8 − 6 = 2.",
+        "Put them together: 42!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 78,
+        "b": 36,
+        "op": "−",
+        "result": 42
+      }
+    },
+    {
+      "type": "number",
+      "q": "What is 45 + 11?",
+      "answer": 56,
+      "explain": "45 + 11 = 56.",
+      "hint": "Add the ones first, then the tens!",
+      "steps": [
+        "Line up the numbers: 45 has 4 tens and 5 ones; 11 has 1 tens and 1 ones.",
+        "Add the ones: 5 + 1 = 6.",
+        "Add the tens: 40 + 10 = 50.",
+        "Put them together: 56 = 56!"
+      ],
+      "visual": {
+        "kind": "column",
+        "a": 45,
+        "b": 11,
+        "op": "+",
+        "result": 56
+      }
+    }
+  ],
+  wordproblems: [
+    {
+      type: 'number',
+      q: 'Maya has 35 stickers. She gets 12 more. How many does she have now?',
+      answer: 47,
+      explain: '35 + 12 = 47. Maya has 47 stickers!',
+      hint: '"Gets 12 more" means we add 35 + 12.',
+      steps: [
+        'Maya starts with 35 stickers and gets 12 more, so we add.',
+        'Add the ones: 5 + 2 = 7.',
+        'Add the tens: 30 + 10 = 40.',
+        '40 + 7 = 47 stickers!'
+      ],
+      visual: { kind: 'barmodel', whole: '47 stickers', parts: [{ label: '35 start', val: 35, color: '#3182ce' }, { label: '12 more', val: 12, color: '#ed8936' }] }
+    },
+    {
+      type: 'number',
+      q: 'There are 60 crayons. 15 are used. How many are left?',
+      answer: 45,
+      explain: '60 - 15 = 45. There are 45 crayons left.',
+      hint: '"How many are left" means subtraction: 60 minus 15.',
+      steps: [
+        'Start with 60 crayons and take away 15.',
+        'Subtract 10 first: 60 − 10 = 50.',
+        'Subtract 5 more: 50 − 5 = 45 crayons left!'
+      ],
+      visual: { kind: 'barmodel', whole: '60 crayons total', parts: [{ label: '15 used', val: 15, color: '#e53e3e' }, { label: '45 left', val: 45, color: '#38a169' }] }
+    },
+    {
+      "type": "number",
+      "q": "Maya has 30 stickers. Maya gets 5 more. How many stickers does Maya have now?",
+      "answer": 35,
+      "explain": "30 + 5 = 35. Maya has 35 stickers!",
+      "hint": "\"Gets more\" means we add.",
+      "steps": [
+        "Maya starts with 30 stickers and gets 5 more, so we add.",
+        "Add the ones: 0 + 5.",
+        "Add the tens.",
+        "30 + 5 = 35 stickers!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "35 stickers",
+        "parts": [
+          {
+            "label": "30 start",
+            "val": 30,
+            "color": "#3182ce"
+          },
+          {
+            "label": "5 more",
+            "val": 5,
+            "color": "#ed8936"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 37 crayons. 8 are used. How many are left?",
+      "answer": 29,
+      "explain": "37 − 8 = 29. There are 29 crayons left.",
+      "hint": "\"How many are left\" means subtraction.",
+      "steps": [
+        "Start with 37 crayons and take away 8.",
+        "Subtract the tens first, then the ones.",
+        "37 − 8 = 29 crayons left!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "37 crayons total",
+        "parts": [
+          {
+            "label": "8 used",
+            "val": 8,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "29 left",
+            "val": 29,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Zoe has 44 marbles. Zoe gets 11 more. How many marbles does Zoe have now?",
+      "answer": 55,
+      "explain": "44 + 11 = 55. Zoe has 55 marbles!",
+      "hint": "\"Gets more\" means we add.",
+      "steps": [
+        "Zoe starts with 44 marbles and gets 11 more, so we add.",
+        "Add the ones: 4 + 1.",
+        "Add the tens.",
+        "44 + 11 = 55 marbles!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "55 marbles",
+        "parts": [
+          {
+            "label": "44 start",
+            "val": 44,
+            "color": "#3182ce"
+          },
+          {
+            "label": "11 more",
+            "val": 11,
+            "color": "#ed8936"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 51 pencils. 14 are used. How many are left?",
+      "answer": 37,
+      "explain": "51 − 14 = 37. There are 37 pencils left.",
+      "hint": "\"How many are left\" means subtraction.",
+      "steps": [
+        "Start with 51 pencils and take away 14.",
+        "Subtract the tens first, then the ones.",
+        "51 − 14 = 37 pencils left!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "51 pencils total",
+        "parts": [
+          {
+            "label": "14 used",
+            "val": 14,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "37 left",
+            "val": 37,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Lily has 58 seashells. Lily gets 17 more. How many seashells does Lily have now?",
+      "answer": 75,
+      "explain": "58 + 17 = 75. Lily has 75 seashells!",
+      "hint": "\"Gets more\" means we add.",
+      "steps": [
+        "Lily starts with 58 seashells and gets 17 more, so we add.",
+        "Add the ones: 8 + 7.",
+        "Add the tens.",
+        "58 + 17 = 75 seashells!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "75 seashells",
+        "parts": [
+          {
+            "label": "58 start",
+            "val": 58,
+            "color": "#3182ce"
+          },
+          {
+            "label": "17 more",
+            "val": 17,
+            "color": "#ed8936"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 65 stickers. 20 are used. How many are left?",
+      "answer": 45,
+      "explain": "65 − 20 = 45. There are 45 stickers left.",
+      "hint": "\"How many are left\" means subtraction.",
+      "steps": [
+        "Start with 65 stickers and take away 20.",
+        "Subtract the tens first, then the ones.",
+        "65 − 20 = 45 stickers left!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "65 stickers total",
+        "parts": [
+          {
+            "label": "20 used",
+            "val": 20,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "45 left",
+            "val": 45,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Nina has 32 bouncy balls. Nina gets 23 more. How many bouncy balls does Nina have now?",
+      "answer": 55,
+      "explain": "32 + 23 = 55. Nina has 55 bouncy balls!",
+      "hint": "\"Gets more\" means we add.",
+      "steps": [
+        "Nina starts with 32 bouncy balls and gets 23 more, so we add.",
+        "Add the ones: 2 + 3.",
+        "Add the tens.",
+        "32 + 23 = 55 bouncy balls!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "55 bouncy balls",
+        "parts": [
+          {
+            "label": "32 start",
+            "val": 32,
+            "color": "#3182ce"
+          },
+          {
+            "label": "23 more",
+            "val": 23,
+            "color": "#ed8936"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 39 coins. 6 are used. How many are left?",
+      "answer": 33,
+      "explain": "39 − 6 = 33. There are 33 coins left.",
+      "hint": "\"How many are left\" means subtraction.",
+      "steps": [
+        "Start with 39 coins and take away 6.",
+        "Subtract the tens first, then the ones.",
+        "39 − 6 = 33 coins left!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "39 coins total",
+        "parts": [
+          {
+            "label": "6 used",
+            "val": 6,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "33 left",
+            "val": 33,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Ada has 46 stickers. Ada gets 9 more. How many stickers does Ada have now?",
+      "answer": 55,
+      "explain": "46 + 9 = 55. Ada has 55 stickers!",
+      "hint": "\"Gets more\" means we add.",
+      "steps": [
+        "Ada starts with 46 stickers and gets 9 more, so we add.",
+        "Add the ones: 6 + 9.",
+        "Add the tens.",
+        "46 + 9 = 55 stickers!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "55 stickers",
+        "parts": [
+          {
+            "label": "46 start",
+            "val": 46,
+            "color": "#3182ce"
+          },
+          {
+            "label": "9 more",
+            "val": 9,
+            "color": "#ed8936"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 53 crayons. 12 are used. How many are left?",
+      "answer": 41,
+      "explain": "53 − 12 = 41. There are 41 crayons left.",
+      "hint": "\"How many are left\" means subtraction.",
+      "steps": [
+        "Start with 53 crayons and take away 12.",
+        "Subtract the tens first, then the ones.",
+        "53 − 12 = 41 crayons left!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "53 crayons total",
+        "parts": [
+          {
+            "label": "12 used",
+            "val": 12,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "41 left",
+            "val": 41,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Ivy has 60 marbles. Ivy gets 15 more. How many marbles does Ivy have now?",
+      "answer": 75,
+      "explain": "60 + 15 = 75. Ivy has 75 marbles!",
+      "hint": "\"Gets more\" means we add.",
+      "steps": [
+        "Ivy starts with 60 marbles and gets 15 more, so we add.",
+        "Add the ones: 0 + 5.",
+        "Add the tens.",
+        "60 + 15 = 75 marbles!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "75 marbles",
+        "parts": [
+          {
+            "label": "60 start",
+            "val": 60,
+            "color": "#3182ce"
+          },
+          {
+            "label": "15 more",
+            "val": 15,
+            "color": "#ed8936"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "There are 67 pencils. 18 are used. How many are left?",
+      "answer": 49,
+      "explain": "67 − 18 = 49. There are 49 pencils left.",
+      "hint": "\"How many are left\" means subtraction.",
+      "steps": [
+        "Start with 67 pencils and take away 18.",
+        "Subtract the tens first, then the ones.",
+        "67 − 18 = 49 pencils left!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "67 pencils total",
+        "parts": [
+          {
+            "label": "18 used",
+            "val": 18,
+            "color": "#e53e3e"
+          },
+          {
+            "label": "49 left",
+            "val": 49,
+            "color": "#38a169"
+          }
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Ella has 34 seashells. Ella gets 21 more. How many seashells does Ella have now?",
+      "answer": 55,
+      "explain": "34 + 21 = 55. Ella has 55 seashells!",
+      "hint": "\"Gets more\" means we add.",
+      "steps": [
+        "Ella starts with 34 seashells and gets 21 more, so we add.",
+        "Add the ones: 4 + 1.",
+        "Add the tens.",
+        "34 + 21 = 55 seashells!"
+      ],
+      "visual": {
+        "kind": "barmodel",
+        "whole": "55 seashells",
+        "parts": [
+          {
+            "label": "34 start",
+            "val": 34,
+            "color": "#3182ce"
+          },
+          {
+            "label": "21 more",
+            "val": 21,
+            "color": "#ed8936"
+          }
+        ]
+      }
+    }
+  ],
+  placevalue: [
+    {
+      type: 'choice',
+      q: 'What is the value of the 4 in 348?',
+      options: ['4', '40', '400', '4,000'],
+      answer: 1,
+      explain: 'In 348, the 3 is in the hundreds place, the 4 is in the tens place, so its value is 40!',
+      hint: 'Check the columns: 3 is Hundreds, 4 is Tens, 8 is Ones.',
+      steps: [
+        'Put 348 in the Place Value Chart: 3 Hundreds, 4 Tens, 8 Ones.',
+        'The 4 sits in the Tens column.',
+        '4 tens = 40!'
+      ],
+      visual: { kind: 'placevalue', num: 348 }
+    },
+    {
+      type: 'number',
+      q: 'How many tens are in 250?',
+      answer: 25,
+      explain: '250 has 25 tens. 25 × 10 = 250.',
+      hint: 'Each hundred has 10 tens! So 200 has 20 tens, plus 5 more tens.',
+      steps: [
+        '250 is 2 hundreds and 5 tens.',
+        'Each 100 equals 10 tens, so 200 = 20 tens.',
+        'Add the 5 extra tens: 20 + 5 = 25 tens!'
+      ],
+      visual: { kind: 'placevalue', num: 250 }
+    },
+    {
+      type: 'number',
+      q: 'What number is 3 hundreds, 5 tens, and 2 ones?',
+      answer: 352,
+      explain: '3 hundreds is 300, 5 tens is 50, 2 ones is 2. 300 + 50 + 2 = 352.',
+      hint: 'Put 3 in Hundreds, 5 in Tens, and 2 in Ones!',
+      steps: [
+        '3 hundreds = 300.',
+        '5 tens = 50.',
+        '2 ones = 2.',
+        'Combine them: 300 + 50 + 2 = 352!'
+      ],
+      visual: { kind: 'placevalue', num: 352 }
+    },
+    {
+      type: 'choice',
+      q: 'Which number is greater: 467 or 476?',
+      options: ['467', '476', 'They are equal'],
+      answer: 1,
+      explain: 'Both have 4 hundreds. 476 has more tens (7 > 6), so 476 is greater.',
+      hint: 'Compare the hundreds first—they are both 4. Now compare the tens!',
+      steps: [
+        'Compare Hundreds: 467 has 4 hundreds, 476 has 4 hundreds (a tie!).',
+        'Compare Tens: 467 has 6 tens (60), while 476 has 7 tens (70).',
+        'Since 7 tens > 6 tens, 476 is greater!'
+      ],
+      visual: { kind: 'placevalue', num: 476 }
+    },
+    {
+      "type": "choice",
+      "q": "What is the value of the 1 in 912?",
+      "options": [
+        "1",
+        "10",
+        "100",
+        "1000"
+      ],
+      "answer": 1,
+      "explain": "In 912, the 1 is in the tens place, so its value is 10.",
+      "hint": "Check the columns: Hundreds, Tens, Ones.",
+      "steps": [
+        "Put 912 in the Place Value Chart: 9 Hundreds, 1 Tens, 2 Ones.",
+        "The 1 sits in the Tens column.",
+        "1 tens = 10!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 912
+      }
+    },
+    {
+      "type": "number",
+      "q": "How many tens are in 478?",
+      "answer": 47,
+      "explain": "478 has 47 tens, because 47 × 10 = 478.",
+      "hint": "Each hundred has 10 tens!",
+      "steps": [
+        "478 is 4 hundreds and 7 tens.",
+        "Each 100 equals 10 tens.",
+        "Total: 47 tens!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 478
+      }
+    },
+    {
+      "type": "number",
+      "q": "What number is 6 hundreds, 3 tens, and 5 ones?",
+      "answer": 635,
+      "explain": "6 hundreds is 600, 3 tens is 30, and 5 ones is 5. 600 + 30 + 5 = 635.",
+      "hint": "Put each digit in its column: Hundreds, Tens, Ones!",
+      "steps": [
+        "6 hundreds = 600.",
+        "3 tens = 30.",
+        "5 ones = 5.",
+        "Combine: 600 + 30 + 5 = 635!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 635
+      }
+    },
+    {
+      "type": "choice",
+      "q": "Which number is greater: 281 or 182?",
+      "options": [
+        "281",
+        "182",
+        "They are equal"
+      ],
+      "answer": 0,
+      "explain": "Compare the hundreds, then the tens: 281 is greater.",
+      "hint": "Compare the hundreds first. If they tie, compare the tens!",
+      "steps": [
+        "Compare Hundreds of 281 and 182.",
+        "If needed, compare Tens.",
+        "281 is greater!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 281
+      }
+    },
+    {
+      "type": "choice",
+      "q": "What is the value of the 4 in 847?",
+      "options": [
+        "4",
+        "40",
+        "400",
+        "4000"
+      ],
+      "answer": 1,
+      "explain": "In 847, the 4 is in the tens place, so its value is 40.",
+      "hint": "Check the columns: Hundreds, Tens, Ones.",
+      "steps": [
+        "Put 847 in the Place Value Chart: 8 Hundreds, 4 Tens, 7 Ones.",
+        "The 4 sits in the Tens column.",
+        "4 tens = 40!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 847
+      }
+    },
+    {
+      "type": "number",
+      "q": "How many tens are in 196?",
+      "answer": 19,
+      "explain": "196 has 19 tens, because 19 × 10 = 196.",
+      "hint": "Each hundred has 10 tens!",
+      "steps": [
+        "196 is 1 hundreds and 9 tens.",
+        "Each 100 equals 10 tens.",
+        "Total: 19 tens!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 196
+      }
+    },
+    {
+      "type": "number",
+      "q": "What number is 5 hundreds, 6 tens, and 3 ones?",
+      "answer": 563,
+      "explain": "5 hundreds is 500, 6 tens is 60, and 3 ones is 3. 500 + 60 + 3 = 563.",
+      "hint": "Put each digit in its column: Hundreds, Tens, Ones!",
+      "steps": [
+        "5 hundreds = 500.",
+        "6 tens = 60.",
+        "3 ones = 3.",
+        "Combine: 500 + 60 + 3 = 563!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 563
+      }
+    },
+    {
+      "type": "choice",
+      "q": "Which number is greater: 729 or 927?",
+      "options": [
+        "729",
+        "927",
+        "They are equal"
+      ],
+      "answer": 1,
+      "explain": "Compare the hundreds, then the tens: 927 is greater.",
+      "hint": "Compare the hundreds first. If they tie, compare the tens!",
+      "steps": [
+        "Compare Hundreds of 729 and 927.",
+        "If needed, compare Tens.",
+        "927 is greater!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 927
+      }
+    },
+    {
+      "type": "choice",
+      "q": "What is the value of the 8 in 384?",
+      "options": [
+        "8",
+        "80",
+        "800",
+        "8000"
+      ],
+      "answer": 1,
+      "explain": "In 384, the 8 is in the tens place, so its value is 80.",
+      "hint": "Check the columns: Hundreds, Tens, Ones.",
+      "steps": [
+        "Put 384 in the Place Value Chart: 3 Hundreds, 8 Tens, 4 Ones.",
+        "The 8 sits in the Tens column.",
+        "8 tens = 80!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 384
+      }
+    },
+    {
+      "type": "number",
+      "q": "How many tens are in 651?",
+      "answer": 65,
+      "explain": "651 has 65 tens, because 65 × 10 = 651.",
+      "hint": "Each hundred has 10 tens!",
+      "steps": [
+        "651 is 6 hundreds and 5 tens.",
+        "Each 100 equals 10 tens.",
+        "Total: 65 tens!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 651
+      }
+    },
+    {
+      "type": "number",
+      "q": "What number is 9 hundreds, 0 tens, and 8 ones?",
+      "answer": 908,
+      "explain": "9 hundreds is 900, 0 tens is 00, and 8 ones is 8. 900 + 00 + 8 = 908.",
+      "hint": "Put each digit in its column: Hundreds, Tens, Ones!",
+      "steps": [
+        "9 hundreds = 900.",
+        "0 tens = 00.",
+        "8 ones = 8.",
+        "Combine: 900 + 00 + 8 = 908!"
+      ],
+      "visual": {
+        "kind": "placevalue",
+        "num": 908
+      }
+    }
+  ],
+  time: [
+    {
+      type: 'choice',
+      q: 'The clock shows the hour hand on 3 and the minute hand on 12. What time is it?',
+      options: ['3:00', '12:15', '3:30', '12:00'],
+      answer: 0,
+      explain: "When the minute hand is on 12 and the hour hand is on 3, it is 3 o'clock!",
+      hint: 'The short hand tells the hour, and 12 at the top means zero minutes (o’clock).',
+      steps: [
+        'The short hour hand points to 3.',
+        'The long minute hand points straight up to 12, which means :00 (o’clock).',
+        'So the time is 3:00!'
+      ],
+      visual: { kind: 'clock', hour: 3, minute: 0 }
+    },
+    {
+      type: 'number',
+      q: 'How many minutes are in one hour?',
+      answer: 60,
+      explain: 'There are 60 minutes in one hour.',
+      hint: 'Count by 5s all the way around the 12 numbers on a clock!',
+      steps: [
+        'Each number on the clock stands for 5 minutes.',
+        'Count by 5s around all 12 numbers: 5, 10, 15, ... up to 60.',
+        'One full hour is 60 minutes!'
+      ],
+      visual: { kind: 'clock', hour: 12, minute: 0 }
+    },
+    {
+      type: 'choice',
+      q: 'If it is 2:00 now, what time will it be in 30 minutes?',
+      options: ['2:30', '3:00', '1:30', '2:15'],
+      answer: 0,
+      explain: '30 minutes after 2:00 is 2:30.',
+      hint: '30 minutes is half an hour, so the minute hand moves down to the 6.',
+      steps: [
+        'Start at 2:00.',
+        'Add 30 minutes—the minute hand moves halfway around the clock to 6 (:30).',
+        'The time is 2:30!'
+      ],
+      visual: { kind: 'clock', hour: 2, minute: 30 }
+    },
+    {
+      "type": "choice",
+      "q": "The hour hand is on 1 and the minute hand is on 12. What time is it?",
+      "options": [
+        "1:00",
+        "2:00",
+        "1:15",
+        "1:45"
+      ],
+      "answer": 0,
+      "explain": "The hour hand is on 1 and the minute hand on 12 means 1:00.",
+      "hint": "The short hand tells the hour; multiply the minute-hand number by 5 for minutes.",
+      "steps": [
+        "The short hour hand points to 1.",
+        "The long minute hand points to 12, which is 0 minutes.",
+        "The time is 1:00!"
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 1,
+        "minute": 0
+      }
+    },
+    {
+      "type": "choice",
+      "q": "If it is 6:30 now, what time will it be in 30 minutes?",
+      "options": [
+        "7:00",
+        "6:30",
+        "6:15"
+      ],
+      "answer": 0,
+      "explain": "30 minutes after 6:30 is 7:00.",
+      "hint": "30 minutes is half an hour, so the minute hand moves to the opposite side.",
+      "steps": [
+        "Start at 6:30.",
+        "Add 30 minutes.",
+        "The time is 7:00!"
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 7,
+        "minute": 0
+      }
+    },
+    {
+      "type": "number",
+      "q": "A TV show starts at 4:00. Your friend says it starts 45 minutes after 4:00. At what minute mark does it start? Answer with the number of minutes.",
+      "answer": 45,
+      "explain": "45 minutes after 4:00 is 4:45. The answer is 45 minutes.",
+      "hint": "Count the minutes from 4:00 to the start time.",
+      "steps": [
+        "Start at 4:00.",
+        "Count forward 45 minutes: 4:45.",
+        "The answer is 45 minutes."
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 4,
+        "minute": 45
+      }
+    },
+    {
+      "type": "choice",
+      "q": "The hour hand is on 4 and the minute hand is on 9. What time is it?",
+      "options": [
+        "4:45",
+        "5:45",
+        "4:00",
+        "4:30"
+      ],
+      "answer": 0,
+      "explain": "The hour hand is on 4 and the minute hand on 9 means 4:45.",
+      "hint": "The short hand tells the hour; multiply the minute-hand number by 5 for minutes.",
+      "steps": [
+        "The short hour hand points to 4.",
+        "The long minute hand points to 9, which is 45 minutes.",
+        "The time is 4:45!"
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 4,
+        "minute": 45
+      }
+    },
+    {
+      "type": "choice",
+      "q": "If it is 9:00 now, what time will it be in 30 minutes?",
+      "options": [
+        "9:30",
+        "10:00",
+        "9:00",
+        "9:15"
+      ],
+      "answer": 0,
+      "explain": "30 minutes after 9:00 is 9:30.",
+      "hint": "30 minutes is half an hour, so the minute hand moves to the opposite side.",
+      "steps": [
+        "Start at 9:00.",
+        "Add 30 minutes.",
+        "The time is 9:30!"
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 9,
+        "minute": 30
+      }
+    },
+    {
+      "type": "number",
+      "q": "A TV show starts at 4:00. Your friend says it starts 30 minutes after 4:00. At what minute mark does it start? Answer with the number of minutes.",
+      "answer": 30,
+      "explain": "30 minutes after 4:00 is 4:30. The answer is 30 minutes.",
+      "hint": "Count the minutes from 4:00 to the start time.",
+      "steps": [
+        "Start at 4:00.",
+        "Count forward 30 minutes: 4:30.",
+        "The answer is 30 minutes."
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 4,
+        "minute": 30
+      }
+    },
+    {
+      "type": "choice",
+      "q": "The hour hand is on 7 and the minute hand is on 3. What time is it?",
+      "options": [
+        "7:15",
+        "8:15",
+        "7:30",
+        "7:00"
+      ],
+      "answer": 0,
+      "explain": "The hour hand is on 7 and the minute hand on 3 means 7:15.",
+      "hint": "The short hand tells the hour; multiply the minute-hand number by 5 for minutes.",
+      "steps": [
+        "The short hour hand points to 7.",
+        "The long minute hand points to 3, which is 15 minutes.",
+        "The time is 7:15!"
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 7,
+        "minute": 15
+      }
+    },
+    {
+      "type": "choice",
+      "q": "If it is 12:45 now, what time will it be in 30 minutes?",
+      "options": [
+        "1:15",
+        "1:00",
+        "12:45",
+        "12:15"
+      ],
+      "answer": 0,
+      "explain": "30 minutes after 12:45 is 1:15.",
+      "hint": "30 minutes is half an hour, so the minute hand moves to the opposite side.",
+      "steps": [
+        "Start at 12:45.",
+        "Add 30 minutes.",
+        "The time is 1:15!"
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 1,
+        "minute": 15
+      }
+    },
+    {
+      "type": "number",
+      "q": "A TV show starts at 4:00. Your friend says it starts 15 minutes after 4:00. At what minute mark does it start? Answer with the number of minutes.",
+      "answer": 15,
+      "explain": "15 minutes after 4:00 is 4:15. The answer is 15 minutes.",
+      "hint": "Count the minutes from 4:00 to the start time.",
+      "steps": [
+        "Start at 4:00.",
+        "Count forward 15 minutes: 4:15.",
+        "The answer is 15 minutes."
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 4,
+        "minute": 15
+      }
+    },
+    {
+      "type": "choice",
+      "q": "The hour hand is on 10 and the minute hand is on 6. What time is it?",
+      "options": [
+        "10:30",
+        "11:30",
+        "10:45",
+        "10:15"
+      ],
+      "answer": 0,
+      "explain": "The hour hand is on 10 and the minute hand on 6 means 10:30.",
+      "hint": "The short hand tells the hour; multiply the minute-hand number by 5 for minutes.",
+      "steps": [
+        "The short hour hand points to 10.",
+        "The long minute hand points to 6, which is 30 minutes.",
+        "The time is 10:30!"
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 10,
+        "minute": 30
+      }
+    },
+    {
+      "type": "choice",
+      "q": "If it is 3:15 now, what time will it be in 30 minutes?",
+      "options": [
+        "3:45",
+        "4:00",
+        "3:15"
+      ],
+      "answer": 0,
+      "explain": "30 minutes after 3:15 is 3:45.",
+      "hint": "30 minutes is half an hour, so the minute hand moves to the opposite side.",
+      "steps": [
+        "Start at 3:15.",
+        "Add 30 minutes.",
+        "The time is 3:45!"
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 3,
+        "minute": 45
+      }
+    },
+    {
+      "type": "number",
+      "q": "A TV show starts at 4:00. Your friend says it starts 60 minutes after 4:00. At what minute mark does it start? Answer with the number of minutes.",
+      "answer": 60,
+      "explain": "60 minutes after 4:00 is 4:60. The answer is 60 minutes.",
+      "hint": "Count the minutes from 4:00 to the start time.",
+      "steps": [
+        "Start at 4:00.",
+        "Count forward 60 minutes: 4:60.",
+        "The answer is 60 minutes."
+      ],
+      "visual": {
+        "kind": "clock",
+        "hour": 4,
+        "minute": 0
+      }
+    }
+  ],
+  money: [
+    {
+      type: 'number',
+      q: 'You have 3 dimes and 2 nickels. How many cents is that?',
+      answer: 40,
+      explain: '3 dimes = 30 cents, 2 nickels = 10 cents. Total 40 cents.',
+      hint: 'A dime is 10 cents and a nickel is 5 cents. Count the dimes by 10s, then add the nickels by 5s!',
+      steps: [
+        'Count 3 dimes by 10s: 10¢, 20¢, 30¢.',
+        'Count 2 nickels by 5s: 5¢, 10¢.',
+        'Add them together: 30¢ + 10¢ = 40 cents!'
+      ],
+      visual: { kind: 'money', items: ['d', 'd', 'd', 'n', 'n'], total: '40¢' }
+    },
+    {
+      type: 'choice',
+      q: 'Which is worth more: 4 quarters or 9 dimes?',
+      options: ['4 quarters', '9 dimes', 'They are the same'],
+      answer: 0,
+      explain: '4 quarters = $1.00, 9 dimes = $0.90. Quarters are worth more.',
+      hint: 'Each quarter is 25¢ (4 quarters = 100¢). Each dime is 10¢.',
+      steps: [
+        '4 quarters = 25 + 25 + 25 + 25 = 100 cents ($1.00).',
+        '9 dimes = 9 × 10 = 90 cents ($0.90).',
+        '$1.00 is more than $0.90, so 4 quarters is worth more!'
+      ],
+      visual: { kind: 'money', items: ['q', 'q', 'q', 'q'], total: '4 quarters = $1.00 (vs 90¢)' }
+    },
+    {
+      type: 'number',
+      q: 'A toy costs 75 cents. You pay with a dollar. How many cents change do you get?',
+      answer: 25,
+      explain: '100 cents - 75 cents = 25 cents change.',
+      hint: 'One dollar is 100 cents. How many cents do you need to go from 75¢ up to 100¢?',
+      steps: [
+        'One dollar equals 100 cents.',
+        'Subtract the toy cost: 100¢ − 75¢.',
+        '75¢ + 25¢ = 100¢, so your change is 25 cents (1 quarter)!'
+      ],
+      visual: { kind: 'money', items: ['bill', 'q'], total: '$1.00 − 75¢ = 25¢ change' }
+    },
+    {
+      "type": "number",
+      "q": "You have 1 dime and 1 nickel. How many cents is that?",
+      "answer": 15,
+      "explain": "1 dime = 10¢, 1 nickel = 5¢. Total 15¢.",
+      "hint": "A dime is 10¢ and a nickel is 5¢. Count dimes by 10s, then add nickels by 5s!",
+      "steps": [
+        "Count 1 dimes by 10s.",
+        "Count 1 nickels by 5s.",
+        "Add them: 10¢ + 5¢ = 15 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "d",
+          "n"
+        ],
+        "total": "15¢"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A toy costs 35 cents. You pay with a dollar. How many cents change do you get?",
+      "answer": 65,
+      "explain": "100 cents − 35 cents = 65 cents change.",
+      "hint": "One dollar is 100 cents. How many cents from ${cost}¢ up to 100¢?",
+      "steps": [
+        "One dollar equals 100 cents.",
+        "Subtract the cost: 100¢ − 35¢.",
+        "Your change is 65 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "bill"
+        ],
+        "total": "$1.00 − 35¢ = 65¢ change"
+      }
+    },
+    {
+      "type": "number",
+      "q": "You have 1 quarter and 6 penny coins. How many cents is that?",
+      "answer": 31,
+      "explain": "1 quarters = 25¢ and 6 pennies = 6¢. Total 31¢.",
+      "hint": "Each quarter is 25¢. Count quarters by 25s, then add the pennies.",
+      "steps": [
+        "Count 1 quarters by 25s: 25.",
+        "Add 6 pennies: 6¢.",
+        "Total: 31 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "q",
+          "p",
+          "p",
+          "p",
+          "p",
+          "p"
+        ],
+        "total": "31¢"
+      }
+    },
+    {
+      "type": "number",
+      "q": "You have 4 dimes and 4 nickels. How many cents is that?",
+      "answer": 60,
+      "explain": "4 dimes = 40¢, 4 nickels = 20¢. Total 60¢.",
+      "hint": "A dime is 10¢ and a nickel is 5¢. Count dimes by 10s, then add nickels by 5s!",
+      "steps": [
+        "Count 4 dimes by 10s.",
+        "Count 4 nickels by 5s.",
+        "Add them: 40¢ + 20¢ = 60 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "d",
+          "d",
+          "d",
+          "d",
+          "n",
+          "n",
+          "n",
+          "n"
+        ],
+        "total": "60¢"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A toy costs 65 cents. You pay with a dollar. How many cents change do you get?",
+      "answer": 35,
+      "explain": "100 cents − 65 cents = 35 cents change.",
+      "hint": "One dollar is 100 cents. How many cents from ${cost}¢ up to 100¢?",
+      "steps": [
+        "One dollar equals 100 cents.",
+        "Subtract the cost: 100¢ − 65¢.",
+        "Your change is 35 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "bill"
+        ],
+        "total": "$1.00 − 65¢ = 35¢ change"
+      }
+    },
+    {
+      "type": "number",
+      "q": "You have 3 quarters and 9 penny coins. How many cents is that?",
+      "answer": 84,
+      "explain": "3 quarters = 75¢ and 9 pennies = 9¢. Total 84¢.",
+      "hint": "Each quarter is 25¢. Count quarters by 25s, then add the pennies.",
+      "steps": [
+        "Count 3 quarters by 25s: 25, 50, 75.",
+        "Add 9 pennies: 9¢.",
+        "Total: 84 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "q",
+          "q",
+          "q",
+          "p",
+          "p",
+          "p",
+          "p",
+          "p"
+        ],
+        "total": "84¢"
+      }
+    },
+    {
+      "type": "number",
+      "q": "You have 1 dime and 3 nickels. How many cents is that?",
+      "answer": 25,
+      "explain": "1 dime = 10¢, 3 nickels = 15¢. Total 25¢.",
+      "hint": "A dime is 10¢ and a nickel is 5¢. Count dimes by 10s, then add nickels by 5s!",
+      "steps": [
+        "Count 1 dimes by 10s.",
+        "Count 3 nickels by 5s.",
+        "Add them: 10¢ + 15¢ = 25 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "d",
+          "n",
+          "n",
+          "n"
+        ],
+        "total": "25¢"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A toy costs 45 cents. You pay with a dollar. How many cents change do you get?",
+      "answer": 55,
+      "explain": "100 cents − 45 cents = 55 cents change.",
+      "hint": "One dollar is 100 cents. How many cents from ${cost}¢ up to 100¢?",
+      "steps": [
+        "One dollar equals 100 cents.",
+        "Subtract the cost: 100¢ − 45¢.",
+        "Your change is 55 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "bill"
+        ],
+        "total": "$1.00 − 45¢ = 55¢ change"
+      }
+    },
+    {
+      "type": "number",
+      "q": "You have 1 quarter and 3 penny coins. How many cents is that?",
+      "answer": 28,
+      "explain": "1 quarters = 25¢ and 3 pennies = 3¢. Total 28¢.",
+      "hint": "Each quarter is 25¢. Count quarters by 25s, then add the pennies.",
+      "steps": [
+        "Count 1 quarters by 25s: 25.",
+        "Add 3 pennies: 3¢.",
+        "Total: 28 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "q",
+          "p",
+          "p",
+          "p"
+        ],
+        "total": "28¢"
+      }
+    },
+    {
+      "type": "number",
+      "q": "You have 4 dimes and 2 nickels. How many cents is that?",
+      "answer": 50,
+      "explain": "4 dimes = 40¢, 2 nickels = 10¢. Total 50¢.",
+      "hint": "A dime is 10¢ and a nickel is 5¢. Count dimes by 10s, then add nickels by 5s!",
+      "steps": [
+        "Count 4 dimes by 10s.",
+        "Count 2 nickels by 5s.",
+        "Add them: 40¢ + 10¢ = 50 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "d",
+          "d",
+          "d",
+          "d",
+          "n",
+          "n"
+        ],
+        "total": "50¢"
+      }
+    },
+    {
+      "type": "number",
+      "q": "A toy costs 25 cents. You pay with a dollar. How many cents change do you get?",
+      "answer": 75,
+      "explain": "100 cents − 25 cents = 75 cents change.",
+      "hint": "One dollar is 100 cents. How many cents from ${cost}¢ up to 100¢?",
+      "steps": [
+        "One dollar equals 100 cents.",
+        "Subtract the cost: 100¢ − 25¢.",
+        "Your change is 75 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "bill"
+        ],
+        "total": "$1.00 − 25¢ = 75¢ change"
+      }
+    },
+    {
+      "type": "number",
+      "q": "You have 3 quarters and 6 penny coins. How many cents is that?",
+      "answer": 81,
+      "explain": "3 quarters = 75¢ and 6 pennies = 6¢. Total 81¢.",
+      "hint": "Each quarter is 25¢. Count quarters by 25s, then add the pennies.",
+      "steps": [
+        "Count 3 quarters by 25s: 25, 50, 75.",
+        "Add 6 pennies: 6¢.",
+        "Total: 81 cents!"
+      ],
+      "visual": {
+        "kind": "money",
+        "items": [
+          "q",
+          "q",
+          "q",
+          "p",
+          "p",
+          "p",
+          "p",
+          "p"
+        ],
+        "total": "81¢"
+      }
+    }
+  ],
+  shapes: [
+    {
+      type: 'choice',
+      q: 'How many sides does a triangle have?',
+      options: ['2', '3', '4', '5'],
+      answer: 1,
+      explain: 'A triangle has 3 sides and 3 corners!',
+      hint: '"Tri" means three—like a tricycle with 3 wheels!',
+      steps: [
+        'Look at the triangle diagram—count each straight edge.',
+        '1, 2, 3 sides and 3 corners (vertices)!',
+        'Every triangle has 3 sides.'
+      ],
+      visual: { kind: 'shape', shape: 'triangle' }
+    },
+    {
+      type: 'choice',
+      q: 'Which shape has 4 equal sides and 4 corners?',
+      options: ['Circle', 'Triangle', 'Square', 'Rectangle'],
+      answer: 2,
+      explain: 'A square has 4 equal sides and 4 right angles.',
+      hint: 'All 4 sides must be the exact same length!',
+      steps: [
+        'A circle has 0 straight sides, and a triangle has 3.',
+        'A square has 4 straight sides that are all equal in length, plus 4 square corners!',
+        'The answer is Square.'
+      ],
+      visual: { kind: 'shape', shape: 'square' }
+    },
+    {
+      type: 'number',
+      q: 'If you cut a circle into 2 equal parts, how many halves do you have?',
+      answer: 2,
+      explain: 'Two equal parts of a circle are called halves. You have 2 halves.',
+      hint: 'Count the two equal pieces you just made!',
+      steps: [
+        'Cut a whole circle straight down the middle into 2 equal pieces.',
+        'Each equal piece is called one half.',
+        'Together you have 2 halves!'
+      ],
+      visual: { kind: 'shape', shape: 'halves' }
+    },
+    {
+      "type": "choice",
+      "q": "Count the sides of a triangle. How many are there?",
+      "options": [
+        "2",
+        "4",
+        "3",
+        "5"
+      ],
+      "answer": 2,
+      "explain": "A triangle has 3 sides and 3 corners!",
+      "hint": "Tri means three, like a tricycle with 3 wheels!",
+      "steps": [
+        "Look at the triangle diagram and count each straight edge.",
+        "1, 2, ... all the way to 3!",
+        "Every triangle has 3 sides."
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "triangle"
+      }
+    },
+    {
+      "type": "number",
+      "q": "If you cut a circle into 3 equal parts, each piece is one 3th. How many 3ths do you have?",
+      "answer": 3,
+      "explain": "3 equal pieces of a circle are 3ths. You have 3 of them.",
+      "hint": "Count the equal pieces you just made!",
+      "steps": [
+        "Cut the whole circle into 3 equal pieces.",
+        "Each equal piece is one 3th.",
+        "Together you have 3!"
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "circle"
+      }
+    },
+    {
+      "type": "number",
+      "q": "How many corners (vertices) does a hexagon have?",
+      "answer": 6,
+      "explain": "A hexagon has 6 sides and the same number of corners: 6.",
+      "hint": "Corners are where two sides meet. Count them!",
+      "steps": [
+        "Look at the hexagon.",
+        "Count each point where sides meet.",
+        "There are 6 corners!"
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "hexagon"
+      }
+    },
+    {
+      "type": "choice",
+      "q": "Count the sides of a pentagon. How many are there?",
+      "options": [
+        "2",
+        "3",
+        "5",
+        "4"
+      ],
+      "answer": 2,
+      "explain": "A pentagon has 5 sides and 5 corners!",
+      "hint": "Penta means five, like a pentagon has 5 sides.",
+      "steps": [
+        "Look at the pentagon diagram and count each straight edge.",
+        "1, 2, ... all the way to 5!",
+        "Every pentagon has 5 sides."
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "pentagon"
+      }
+    },
+    {
+      "type": "number",
+      "q": "If you cut a circle into 2 equal parts, each piece is one half. How many halves do you have?",
+      "answer": 2,
+      "explain": "2 equal pieces of a circle are halves. You have 2 of them.",
+      "hint": "Count the equal pieces you just made!",
+      "steps": [
+        "Cut the whole circle into 2 equal pieces.",
+        "Each equal piece is one half.",
+        "Together you have 2!"
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "halves"
+      }
+    },
+    {
+      "type": "number",
+      "q": "How many corners (vertices) does a rectangle have?",
+      "answer": 4,
+      "explain": "A rectangle has 4 sides and the same number of corners: 4.",
+      "hint": "Corners are where two sides meet. Count them!",
+      "steps": [
+        "Look at the rectangle.",
+        "Count each point where sides meet.",
+        "There are 4 corners!"
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "rectangle"
+      }
+    },
+    {
+      "type": "choice",
+      "q": "Count the sides of a square. How many are there?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 2,
+      "explain": "A square has 4 sides and 4 corners!",
+      "hint": "All 4 sides are the same length.",
+      "steps": [
+        "Look at the square diagram and count each straight edge.",
+        "1, 2, ... all the way to 4!",
+        "Every square has 4 sides."
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "square"
+      }
+    },
+    {
+      "type": "number",
+      "q": "If you cut a circle into 5 equal parts, each piece is one 5th. How many 5ths do you have?",
+      "answer": 5,
+      "explain": "5 equal pieces of a circle are 5ths. You have 5 of them.",
+      "hint": "Count the equal pieces you just made!",
+      "steps": [
+        "Cut the whole circle into 5 equal pieces.",
+        "Each equal piece is one 5th.",
+        "Together you have 5!"
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "circle"
+      }
+    },
+    {
+      "type": "number",
+      "q": "How many corners (vertices) does a triangle have?",
+      "answer": 3,
+      "explain": "A triangle has 3 sides and the same number of corners: 3.",
+      "hint": "Corners are where two sides meet. Count them!",
+      "steps": [
+        "Look at the triangle.",
+        "Count each point where sides meet.",
+        "There are 3 corners!"
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "triangle"
+      }
+    },
+    {
+      "type": "choice",
+      "q": "Count the sides of a hexagon. How many are there?",
+      "options": [
+        "2",
+        "3",
+        "6",
+        "4"
+      ],
+      "answer": 2,
+      "explain": "A hexagon has 6 sides and 6 corners!",
+      "hint": "Hexa means six, like a hexagon has 6 sides.",
+      "steps": [
+        "Look at the hexagon diagram and count each straight edge.",
+        "1, 2, ... all the way to 6!",
+        "Every hexagon has 6 sides."
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "hexagon"
+      }
+    },
+    {
+      "type": "number",
+      "q": "If you cut a circle into 4 equal parts, each piece is one 4th. How many 4ths do you have?",
+      "answer": 4,
+      "explain": "4 equal pieces of a circle are 4ths. You have 4 of them.",
+      "hint": "Count the equal pieces you just made!",
+      "steps": [
+        "Cut the whole circle into 4 equal pieces.",
+        "Each equal piece is one 4th.",
+        "Together you have 4!"
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "circle"
+      }
+    },
+    {
+      "type": "number",
+      "q": "How many corners (vertices) does a pentagon have?",
+      "answer": 5,
+      "explain": "A pentagon has 5 sides and the same number of corners: 5.",
+      "hint": "Corners are where two sides meet. Count them!",
+      "steps": [
+        "Look at the pentagon.",
+        "Count each point where sides meet.",
+        "There are 5 corners!"
+      ],
+      "visual": {
+        "kind": "shape",
+        "shape": "pentagon"
+      }
+    }
+  ],
+  skipcount: [
+    {
+      type: 'number',
+      q: 'Count by 2s: 2, 4, 6, 8, ___. What comes next?',
+      answer: 10,
+      explain: 'Skip counting by 2s: after 8 comes 10!',
+      hint: 'Add 2 to the last number (8 + 2).',
+      steps: [
+        'We are adding 2 each hop: 2 → 4 → 6 → 8.',
+        'Add 2 to 8: 8 + 2 = 10!',
+        'The next number is 10.'
+      ],
+      visual: { kind: 'skipcount', nums: [2, 4, 6, 8, 10] }
+    },
+    {
+      type: 'number',
+      q: 'Count by 5s: 5, 10, 15, 20, ___. What comes next?',
+      answer: 25,
+      explain: 'Skip counting by 5s: after 20 comes 25!',
+      hint: 'Add 5 to 20!',
+      steps: [
+        'Each hop adds 5: 5 → 10 → 15 → 20.',
+        'Add 5 to 20: 20 + 5 = 25!',
+        'The next number is 25.'
+      ],
+      visual: { kind: 'skipcount', nums: [5, 10, 15, 20, 25] }
+    },
+    {
+      type: 'number',
+      q: 'How many is 4 groups of 5?',
+      answer: 20,
+      explain: '4 × 5 = 20. You can count 5, 10, 15, 20.',
+      hint: 'Hold up 4 fingers and count by 5s!',
+      steps: [
+        'Count 4 groups of 5: 5, 10, 15, 20.',
+        '4 × 5 = 20!'
+      ],
+      visual: { kind: 'skipcount', nums: [5, 10, 15, 20] }
+    }
+,
+    {
+      "type": "number",
+      "q": "Count by 2s: 4, 6, 8, 10, ___. What comes next?",
+      "answer": 12,
+      "explain": "Skip counting by 2s: after 10 comes 12!",
+      "hint": "Add 2 to the last number (10 + 2).",
+      "steps": [
+        "Each hop adds 2: 4 → 6 → 8 → 10.",
+        "Add 2 to 10: 10 + 2 = 12.",
+        "The next number is 12."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 5s: 15, 20, 25, 30, ___. What comes next?",
+      "answer": 35,
+      "explain": "Skip counting by 5s: after 30 comes 35!",
+      "hint": "Add 5 to the last number (30 + 5).",
+      "steps": [
+        "Each hop adds 5: 15 → 20 → 25 → 30.",
+        "Add 5 to 30: 30 + 5 = 35.",
+        "The next number is 35."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          15,
+          20,
+          25,
+          30,
+          35
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 10s: 40, 50, 60, 70, ___. What comes next?",
+      "answer": 80,
+      "explain": "Skip counting by 10s: after 70 comes 80!",
+      "hint": "Add 10 to the last number (70 + 10).",
+      "steps": [
+        "Each hop adds 10: 40 → 50 → 60 → 70.",
+        "Add 10 to 70: 70 + 10 = 80.",
+        "The next number is 80."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          40,
+          50,
+          60,
+          70,
+          80
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 2s: 10, 12, 14, 16, ___. What comes next?",
+      "answer": 18,
+      "explain": "Skip counting by 2s: after 16 comes 18!",
+      "hint": "Add 2 to the last number (16 + 2).",
+      "steps": [
+        "Each hop adds 2: 10 → 12 → 14 → 16.",
+        "Add 2 to 16: 16 + 2 = 18.",
+        "The next number is 18."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          10,
+          12,
+          14,
+          16,
+          18
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 5s: 30, 35, 40, 45, ___. What comes next?",
+      "answer": 50,
+      "explain": "Skip counting by 5s: after 45 comes 50!",
+      "hint": "Add 5 to the last number (45 + 5).",
+      "steps": [
+        "Each hop adds 5: 30 → 35 → 40 → 45.",
+        "Add 5 to 45: 45 + 5 = 50.",
+        "The next number is 50."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          30,
+          35,
+          40,
+          45,
+          50
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 10s: 70, 80, 90, 100, ___. What comes next?",
+      "answer": 110,
+      "explain": "Skip counting by 10s: after 100 comes 110!",
+      "hint": "Add 10 to the last number (100 + 10).",
+      "steps": [
+        "Each hop adds 10: 70 → 80 → 90 → 100.",
+        "Add 10 to 100: 100 + 10 = 110.",
+        "The next number is 110."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          70,
+          80,
+          90,
+          100,
+          110
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 2s: 16, 18, 20, 22, ___. What comes next?",
+      "answer": 24,
+      "explain": "Skip counting by 2s: after 22 comes 24!",
+      "hint": "Add 2 to the last number (22 + 2).",
+      "steps": [
+        "Each hop adds 2: 16 → 18 → 20 → 22.",
+        "Add 2 to 22: 22 + 2 = 24.",
+        "The next number is 24."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          16,
+          18,
+          20,
+          22,
+          24
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 5s: 45, 50, 55, 60, ___. What comes next?",
+      "answer": 65,
+      "explain": "Skip counting by 5s: after 60 comes 65!",
+      "hint": "Add 5 to the last number (60 + 5).",
+      "steps": [
+        "Each hop adds 5: 45 → 50 → 55 → 60.",
+        "Add 5 to 60: 60 + 5 = 65.",
+        "The next number is 65."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          45,
+          50,
+          55,
+          60,
+          65
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 10s: 100, 110, 120, 130, ___. What comes next?",
+      "answer": 140,
+      "explain": "Skip counting by 10s: after 130 comes 140!",
+      "hint": "Add 10 to the last number (130 + 10).",
+      "steps": [
+        "Each hop adds 10: 100 → 110 → 120 → 130.",
+        "Add 10 to 130: 130 + 10 = 140.",
+        "The next number is 140."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          100,
+          110,
+          120,
+          130,
+          140
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 2s: 22, 24, 26, 28, ___. What comes next?",
+      "answer": 30,
+      "explain": "Skip counting by 2s: after 28 comes 30!",
+      "hint": "Add 2 to the last number (28 + 2).",
+      "steps": [
+        "Each hop adds 2: 22 → 24 → 26 → 28.",
+        "Add 2 to 28: 28 + 2 = 30.",
+        "The next number is 30."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          22,
+          24,
+          26,
+          28,
+          30
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 5s: 60, 65, 70, 75, ___. What comes next?",
+      "answer": 80,
+      "explain": "Skip counting by 5s: after 75 comes 80!",
+      "hint": "Add 5 to the last number (75 + 5).",
+      "steps": [
+        "Each hop adds 5: 60 → 65 → 70 → 75.",
+        "Add 5 to 75: 75 + 5 = 80.",
+        "The next number is 80."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          60,
+          65,
+          70,
+          75,
+          80
+        ]
+      }
+    },
+    {
+      "type": "number",
+      "q": "Count by 10s: 130, 140, 150, 160, ___. What comes next?",
+      "answer": 170,
+      "explain": "Skip counting by 10s: after 160 comes 170!",
+      "hint": "Add 10 to the last number (160 + 10).",
+      "steps": [
+        "Each hop adds 10: 130 → 140 → 150 → 160.",
+        "Add 10 to 160: 160 + 10 = 170.",
+        "The next number is 170."
+      ],
+      "visual": {
+        "kind": "skipcount",
+        "nums": [
+          130,
+          140,
+          150,
+          160,
+          170
+        ]
+      }
+    }  ]
+};
+
+// State
+let recognition;
+let isListening = false;
+let currentTopic = null;
+let currentProblem = null;
+let currentProblemIdx = -1;
+let stars = 0;
+let lastActivity = Date.now();
+let clipManifest = { idle: null, clips: {} };
+let speechQueue = [];
+let isSpeaking = false;
+let audioUnlocked = false;
+let pendingSpeech = null;
+let activeUtterance = null;
+let stepRevealTimer = null;
+
+// Drawing canvas state
+let drawCtx = null;
+let isDrawing = false;
+let drawColor = '#1a365d';
+let drawWidth = 4;
+let isEraser = false;
+let drawHistory = [];
+let hasDrawnWork = false;
+
+const avatarStage = document.getElementById('avatarStage');
+const idleVideo = document.getElementById('idleVideo');
+const talkVideo = document.getElementById('talkVideo');
+const audioBanner = document.getElementById('audioUnlockBanner');
+
+// Preload browser speech voices (important on mobile Chrome/Edge/Safari)
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+// Unlock audio on the very first user interaction anywhere on the page
+function markAudioUnlocked() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  audioBanner.style.display = 'none';
+  if (idleVideo.src && idleVideo.paused) idleVideo.play().catch(() => {});
+  if (pendingSpeech) {
+    const toSpeak = pendingSpeech;
+    pendingSpeech = null;
+    speakSequence(toSpeak);
+  }
+}
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+  window.addEventListener(ev, markAudioUnlocked, { once: true, passive: true });
+});
+
+function unlockAndPlayPending() {
+  markAudioUnlocked();
+}
+
+async function loadClipManifest() {
+  try {
+    const res = await fetch('videos/manifest.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    clipManifest = await res.json();
+    if (clipManifest.idle) {
+      idleVideo.src = clipManifest.idle;
+      idleVideo.addEventListener('canplay', () => {
+        idleVideo.classList.add('ready');
+        idleVideo.play().catch(() => {});
+      }, { once: true });
+      idleVideo.load();
+    }
+  } catch (_) {}
+}
+
+function setSpeakingUI(active, showVideo = false) {
+  avatarStage.classList.toggle('speaking', active);
+  talkVideo.classList.toggle('active', active && showVideo);
+}
+
+function resolveClip(text) {
+  const map = (clipManifest && clipManifest.clips) || {};
+  return map[text] || null;
+}
+
+function cleanForSpeech(text) {
+  return text
+    .replace(/×/g, ' times ')
+    .replace(/−/g, ' minus ')
+    .replace(/→/g, ', then ')
+    .replace(/≈/g, ' is about ')
+    .replace(/¢/g, ' cents ')
+    .replace(/>/g, ' is greater than ');
+}
+
+function runNextSpeechItem() {
+  if (!speechQueue.length) {
+    isSpeaking = false;
+    setSpeakingUI(false, false);
+    return;
+  }
+  isSpeaking = true;
+  const item = speechQueue.shift();
+  if (item.displayText) {
+    document.getElementById('speechText').textContent = item.displayText;
+  }
+  if (item.onStart) item.onStart();
+
+  const clipUrl = resolveClip(item.text);
+  if (clipUrl) {
+    talkVideo.src = clipUrl;
+    talkVideo.currentTime = 0;
+    setSpeakingUI(true, true);
+    const p = talkVideo.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        // Autoplay blocked before first tap
+        isSpeaking = false;
+        setSpeakingUI(false, false);
+        pendingSpeech = [item, ...speechQueue];
+        speechQueue = [];
+        audioBanner.style.display = 'block';
+      });
+    }
+    return;
+  }
+
+  // Fallback to mobile-reliable Web Speech API
+  if (!window.speechSynthesis) {
+    runNextSpeechItem();
+    return;
+  }
+  setTimeout(() => {
+    const u = new SpeechSynthesisUtterance(cleanForSpeech(item.text));
+    activeUtterance = u;
+    u.rate = 0.92;
+    u.pitch = 1.08;
+    u.lang = 'en-US';
+    const voices = window.speechSynthesis.getVoices();
+    const preferred =
+      voices.find(v => /Google US English|Samantha|Aria|Jenny|Zira/i.test(v.name)) ||
+      voices.find(v => /en[-_]US/i.test(v.lang)) ||
+      voices[0];
+    if (preferred) u.voice = preferred;
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      activeUtterance = null;
+      runNextSpeechItem();
+    };
+    u.onstart = () => setSpeakingUI(true, false);
+    u.onend = done;
+    u.onerror = (e) => {
+      if (e && (e.error === 'not-allowed' || e.error === 'audio-busy')) {
+        isSpeaking = false;
+        setSpeakingUI(false, false);
+        pendingSpeech = [item, ...speechQueue];
+        speechQueue = [];
+        audioBanner.style.display = 'block';
+        return;
+      }
+      done();
+    };
+    window.speechSynthesis.speak(u);
+  }, 60);
+}
+
+talkVideo.addEventListener('ended', runNextSpeechItem);
+talkVideo.addEventListener('error', () => {
+  setSpeakingUI(false, false);
+  runNextSpeechItem();
+});
+
+function stopAllSpeech() {
+  speechQueue = [];
+  isSpeaking = false;
+  talkVideo.pause();
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  setSpeakingUI(false, false);
+}
+
+function speakSequence(items, { append = false } = {}) {
+  if (!append) stopAllSpeech();
+  items.forEach(it => speechQueue.push(typeof it === 'string' ? { text: it, displayText: it } : it));
+  if (!isSpeaking) runNextSpeechItem();
+}
+
+function speak(text, { append = false, displayText = null } = {}) {
+  const disp = displayText !== null ? displayText : text;
+  if (!append) document.getElementById('speechText').textContent = disp;
+  // Split chained feedback like "Great job! <explanation>" so pre-rendered clips chain cleanly
+  const prefixes = ['Great job! ', 'Not quite. ', 'Correct! ', 'Try again. '];
+  for (const p of prefixes) {
+    if (text.startsWith(p)) {
+      speakSequence([
+        { text: p.trim(), displayText: disp },
+        { text: text.slice(p.length), displayText: disp }
+      ], { append });
+      return;
+    }
+  }
+  speakSequence([{ text, displayText: disp }], { append });
+}
+
+function speakText() {
+  audioBanner.style.display = 'none';
+  speak(document.getElementById('speechText').textContent);
+}
+function speakText() { speak(document.getElementById('speechText').textContent); }
+function focusMe() { speak(`Hey ${CHILD_NAME}! Eyes on the work please. You can do this!`); }
+
+// Drawing Canvas Setup (Apple Pencil / Stylus / Touch / Mouse)
+function initDrawingCanvas() {
+  const canvas = document.getElementById('workCanvas');
+  if (!canvas) return;
+  const wrap = canvas.parentElement;
+  const dpr = Math.max(window.devicePixelRatio || 1, 1);
+  const rect = wrap.getBoundingClientRect();
+  canvas.width = Math.max(rect.width, 300) * dpr;
+  canvas.height = Math.max(rect.height, 220) * dpr;
+  drawCtx = canvas.getContext('2d');
+  drawCtx.scale(dpr, dpr);
+  drawCtx.lineCap = 'round';
+  drawCtx.lineJoin = 'round';
+  drawHistory = [];
+  hasDrawnWork = false;
+
+  const getPos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+
+  canvas.onpointerdown = (e) => {
+    e.preventDefault();
+    lastActivity = Date.now();
+    canvas.setPointerCapture(e.pointerId);
+    drawHistory.push(canvas.toDataURL());
+    if (drawHistory.length > 25) drawHistory.shift();
+    isDrawing = true;
+    hasDrawnWork = true;
+    const pos = getPos(e);
+    drawCtx.beginPath();
+    drawCtx.moveTo(pos.x, pos.y);
+    drawCtx.strokeStyle = isEraser ? '#ffffff' : drawColor;
+    drawCtx.lineWidth = isEraser ? 18 : drawWidth;
+    drawCtx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+  };
+
+  canvas.onpointermove = (e) => {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    drawCtx.lineTo(pos.x, pos.y);
+    drawCtx.stroke();
+  };
+
+  const endStroke = () => {
+    if (!isDrawing) return;
+    isDrawing = false;
+    drawCtx.closePath();
+  };
+  canvas.onpointerup = endStroke;
+  canvas.onpointercancel = endStroke;
+}
+
+function setDrawColor(color, btn) {
+  isEraser = false;
+  drawColor = color;
+  document.querySelectorAll('.color-dot').forEach(b => b.classList.remove('active'));
+  document.getElementById('eraserBtn')?.classList.remove('active');
+  if (btn) btn.classList.add('active');
+}
+
+function setDrawWidth(w, btn) {
+  drawWidth = w;
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function toggleEraser() {
+  isEraser = !isEraser;
+  document.getElementById('eraserBtn')?.classList.toggle('active', isEraser);
+}
+
+function undoDrawing() {
+  const canvas = document.getElementById('workCanvas');
+  if (!canvas || !drawCtx || !drawHistory.length) return;
+  const img = new Image();
+  img.onload = () => {
+    const dpr = Math.max(window.devicePixelRatio || 1, 1);
+    drawCtx.save();
+    drawCtx.setTransform(1, 0, 0, 1, 0, 0);
+    drawCtx.clearRect(0, 0, canvas.width, canvas.height);
+    drawCtx.drawImage(img, 0, 0);
+    drawCtx.restore();
+  };
+  img.src = drawHistory.pop();
+}
+
+function clearDrawing() {
+  const canvas = document.getElementById('workCanvas');
+  if (!canvas || !drawCtx) return;
+  drawHistory.push(canvas.toDataURL());
+  drawCtx.save();
+  drawCtx.setTransform(1, 0, 0, 1, 0, 0);
+  drawCtx.clearRect(0, 0, canvas.width, canvas.height);
+  drawCtx.restore();
+  hasDrawnWork = false;
+}
+
+function toggleGridPaper() {
+  const wrap = document.getElementById('canvasWrap');
+  const btn = document.getElementById('gridBtn');
+  if (!wrap) return;
+  const on = wrap.classList.toggle('grid-bg');
+  btn?.classList.toggle('active', on);
+}
+
+// Visual Explanation Renderers
+function renderVisualHTML(v) {
+  if (!v) return '';
+  if (v.kind === 'placevalue') {
+    const h = Math.floor(v.num / 100);
+    const t = Math.floor((v.num % 100) / 10);
+    const o = v.num % 10;
+    return `
+      <div style="text-align:center;font-weight:700;margin-bottom:8px;color:#4a5568;">Place Value Blocks for ${v.num}</div>
+      <div class="pv-chart">
+        <div class="pv-col"><h4>Hundreds (100)</h4><div class="pv-digit">${h}</div><div class="blocks-wrap">${'<div class="b100" title="100"></div>'.repeat(h) || '<span style="color:#a0aec0">0</span>'}</div></div>
+        <div class="pv-col"><h4>Tens (10)</h4><div class="pv-digit">${t}</div><div class="blocks-wrap">${'<div class="b10" title="10"></div>'.repeat(t) || '<span style="color:#a0aec0">0</span>'}</div></div>
+        <div class="pv-col"><h4>Ones (1)</h4><div class="pv-digit">${o}</div><div class="blocks-wrap">${'<div class="b1" title="1"></div>'.repeat(o) || '<span style="color:#a0aec0">0</span>'}</div></div>
+      </div>`;
+  }
+  if (v.kind === 'numberline') {
+    const span = v.max - v.min;
+    const W = 540, pad = 34, usable = W - pad * 2;
+    const xOf = (n) => pad + ((n - v.min) / span) * usable;
+    let ticks = '';
+    for (let n = v.min; n <= v.max; n++) {
+      const x = xOf(n);
+      const isStart = n === v.start;
+      const isEnd = n === v.start + v.jumps;
+      ticks += `<line x1="${x}" y1="68" x2="${x}" y2="82" stroke="#4a5568" stroke-width="2"/>`;
+      ticks += `<text x="${x}" y="100" text-anchor="middle" font-size="13" font-weight="${isStart||isEnd?'800':'600'}" fill="${isEnd?'#2f855a':isStart?'#3182ce':'#2d3748'}">${n}</text>`;
+      if (isStart) ticks += `<circle cx="${x}" cy="75" r="6" fill="#3182ce"/>`;
+      if (isEnd) ticks += `<circle cx="${x}" cy="75" r="7" fill="#38a169"/>`;
+    }
+    let arcs = '';
+    const dir = v.jumps >= 0 ? 1 : -1;
+    const count = Math.abs(v.jumps);
+    for (let i = 0; i < count; i++) {
+      const a = v.start + i * dir;
+      const b = a + dir;
+      const x1 = xOf(a), x2 = xOf(b), xm = (x1 + x2) / 2;
+      arcs += `<path d="M ${x1} 66 Q ${xm} 22 ${x2} 66" fill="none" stroke="#38a169" stroke-width="3"/>`;
+      arcs += `<text x="${xm}" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#2f855a">${dir > 0 ? '+1' : '-1'}</text>`;
+    }
+    return `<svg viewBox="0 0 ${W} 112" style="width:100%;max-width:540px;display:block;margin:0 auto;">
+      <line x1="${pad-10}" y1="75" x2="${W-pad+10}" y2="75" stroke="#2d3748" stroke-width="3"/>
+      ${arcs}${ticks}
+    </svg>`;
+  }
+  if (v.kind === 'barmodel') {
+    const sum = v.parts.reduce((s, p) => s + p.val, 0);
+    return `
+      <div style="max-width:480px;margin:0 auto;">
+        <div class="bar-whole">${v.whole}</div>
+        <div class="bar-parts">
+          ${v.parts.map(p => `<div class="bar-part" style="flex:${Math.max(p.val/sum,0.2)};background:${p.color};">${p.label}</div>`).join('')}
+        </div>
+      </div>`;
+  }
+  if (v.kind === 'column') {
+    const aT = Math.floor(v.a / 10), aO = v.a % 10;
+    const bT = Math.floor(v.b / 10), bO = v.b % 10;
+    const rT = Math.floor(v.result / 10), rO = v.result % 10;
+    return `<div style="text-align:center;">
+      <div class="col-math">
+        <div class="col-head"></div><div class="col-head">Tens</div><div class="col-head">Ones</div>
+        <div></div><div>${aT}</div><div>${aO}</div>
+        <div>${v.op}</div><div>${bT}</div><div>${bO}</div>
+        <div class="col-line"></div>
+        <div></div><div style="color:#2f855a">${rT}</div><div style="color:#2f855a">${rO}</div>
+      </div>
+    </div>`;
+  }
+  if (v.kind === 'ruler') {
+    const segs = Array.from({ length: v.units }, (_, i) =>
+      `<div style="flex:1;background:#fefcbf;border:2px solid #d69e2e;padding:10px 4px;text-align:center;font-weight:700;border-radius:6px;">${i+1} ${v.unitName}</div>`
+    ).join('');
+    return `<div style="max-width:500px;margin:0 auto;">
+      <div style="font-weight:700;text-align:center;margin-bottom:8px;color:#4a5568;">${v.label}</div>
+      <div style="display:flex;gap:4px;">${segs}</div>
+    </div>`;
+  }
+  if (v.kind === 'clock') {
+    const minAng = v.minute * 6 - 90;
+    const hrAng = ((v.hour % 12) * 30 + v.minute * 0.5) - 90;
+    const hx = 75 + 32 * Math.cos(hrAng * Math.PI / 180);
+    const hy = 75 + 32 * Math.sin(hrAng * Math.PI / 180);
+    const mx = 75 + 48 * Math.cos(minAng * Math.PI / 180);
+    const my = 75 + 48 * Math.sin(minAng * Math.PI / 180);
+    let nums = '';
+    for (let n = 1; n <= 12; n++) {
+      const a = (n * 30 - 90) * Math.PI / 180;
+      nums += `<text x="${75 + 56 * Math.cos(a)}" y="${79 + 56 * Math.sin(a)}" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3748">${n}</text>`;
+    }
+    return `<svg viewBox="0 0 150 150" style="width:150px;height:150px;display:block;margin:0 auto;">
+      <circle cx="75" cy="75" r="68" fill="#fffaf0" stroke="#667eea" stroke-width="5"/>
+      ${nums}
+      <line x1="75" y1="75" x2="${hx}" y2="${hy}" stroke="#2d3748" stroke-width="5" stroke-linecap="round"/>
+      <line x1="75" y1="75" x2="${mx}" y2="${my}" stroke="#e53e3e" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="75" cy="75" r="4.5" fill="#2d3748"/>
+    </svg>`;
+  }
+  if (v.kind === 'money') {
+    const html = v.items.map(it => {
+      if (it === 'q') return '<div class="coin q">25¢</div>';
+      if (it === 'd') return '<div class="coin d">10¢</div>';
+      if (it === 'n') return '<div class="coin n">5¢</div>';
+      return '<div class="bill">$1.00 (100¢)</div>';
+    }).join('');
+    return `<div class="coins-row">${html}</div><div style="text-align:center;font-weight:800;margin-top:8px;color:#2f855a;">${v.total}</div>`;
+  }
+  if (v.kind === 'shape') {
+    if (v.shape === 'triangle') {
+      return `<svg viewBox="0 0 180 130" style="width:180px;display:block;margin:0 auto;">
+        <polygon points="90,15 20,115 160,115" fill="#ebf8ff" stroke="#3182ce" stroke-width="4"/>
+        <text x="45" y="65" font-size="12" font-weight="700" fill="#2b6cb0">1</text>
+        <text x="132" y="65" font-size="12" font-weight="700" fill="#2b6cb0">2</text>
+        <text x="87" y="127" font-size="12" font-weight="700" fill="#2b6cb0">3</text>
+      </svg>`;
+    }
+    if (v.shape === 'square') {
+      return `<svg viewBox="0 0 140 130" style="width:140px;display:block;margin:0 auto;">
+        <rect x="25" y="18" width="90" height="90" fill="#f0fff4" stroke="#38a169" stroke-width="4"/>
+        <text x="70" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#2f855a">4 equal sides</text>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 150 130" style="width:150px;display:block;margin:0 auto;">
+      <path d="M75,15 A50,50 0 0,0 75,115 Z" fill="#fed7d7" stroke="#c53030" stroke-width="3"/>
+      <path d="M75,15 A50,50 0 0,1 75,115 Z" fill="#bee3f8" stroke="#2b6cb0" stroke-width="3"/>
+      <text x="52" y="70" text-anchor="middle" font-size="13" font-weight="800" fill="#9b2c2c">1/2</text>
+      <text x="98" y="70" text-anchor="middle" font-size="13" font-weight="800" fill="#2c5282">1/2</text>
+    </svg>`;
+  }
+  if (v.kind === 'skipcount') {
+    return `<div class="bubbles-row">${v.nums.map((n, i) =>
+      `<span class="bubble ${i === v.nums.length - 1 ? 'highlight' : ''}">${n}</span>${i < v.nums.length - 1 ? '<span class="arrow">→</span>' : ''}`
+    ).join('')}</div>`;
+  }
+  return '';
+}
+
+function showStepByStepExplanation(isCorrect, p, userNote = '') {
+  if (stepRevealTimer) clearInterval(stepRevealTimer);
+  const panel = document.getElementById('feedback');
+  const verdict = isCorrect
+    ? `🎉 Great job! That's right!`
+    : `💡 Not quite yet—let's work through it together!`;
+  const steps = p.steps || [p.explain];
+  panel.innerHTML = `
+    <div class="explain-panel ${isCorrect ? '' : 'wrong-panel'}">
+      <div class="explain-verdict" style="color:${isCorrect ? '#22543d' : '#9b2c2c'}">${verdict} ${userNote}</div>
+      <div class="visual-stage">${renderVisualHTML(p.visual)}</div>
+      <div style="font-weight:700;margin-top:8px;color:#4a5568;">Step-by-step working out:</div>
+      <div class="steps-list" id="stepsList">
+        ${steps.map((s, i) => `<div class="step-item" id="stepItem_${i}"><span class="step-num">Step ${i + 1}</span>${s}</div>`).join('')}
+      </div>
+      <div class="controls" style="margin-top:12px;">
+        <button class="btn-secondary" onclick="replaySteps()">🔁 Replay steps</button>
+        <button class="btn-primary" onclick="nextProblem()">Next problem ➡️</button>
+      </div>
+    </div>`;
+
+  // Speak verdict + explanation + narrate each step as it appears bit by bit
+  const lead = isCorrect ? 'Great job!' : 'Not quite.';
+  const items = [
+    { text: lead, displayText: `${lead} ${p.explain}` },
+    { text: p.explain, displayText: `${lead} ${p.explain}` },
+    ...steps.map((s, i) => ({
+      text: `Step ${i + 1}: ${s}`,
+      displayText: `Step ${i + 1}: ${s}`,
+      onStart: () => highlightStep(i)
+    }))
+  ];
+  if (isCorrect) {
+    items.push({ text: 'You earned a star!', displayText: 'You earned a star! ⭐' });
+  }
+  // Reveal step 1 right away so visual feels snappy
+  setTimeout(() => highlightStep(0), 150);
+  speakSequence(items);
+}
+
+function highlightStep(idx) {
+  document.querySelectorAll('.step-item').forEach((el, i) => {
+    if (i <= idx) el.classList.add('visible');
+    el.classList.toggle('current', i === idx);
+  });
+}
+
+function replaySteps() {
+  if (!currentProblem) return;
+  const steps = currentProblem.steps || [currentProblem.explain];
+  document.querySelectorAll('.step-item').forEach(el => el.classList.remove('visible', 'current'));
+  const items = steps.map((s, i) => ({
+    text: `Step ${i + 1}: ${s}`,
+    displayText: `Step ${i + 1}: ${s}`,
+    onStart: () => highlightStep(i)
+  }));
+  setTimeout(() => highlightStep(0), 150);
+  speakSequence(items);
+}
+
+// Topic & Problem Flow
+function startTopic(topic) {
+  mlClearPause();
+  currentTopic = topic;
+  problemIndex = 0;
+  const list = problems[topic];
+  if (!list) return;
+  currentTopic = topic;
+  currentProblemIdx = 0;
+  currentProblem = list[currentProblemIdx];
+  document.getElementById('topicMenu').classList.add('hidden');
+  document.getElementById('problemArea').classList.remove('hidden');
+  speak(intros[topic] || "Let's practice!");
+  setTimeout(function() { renderProblem(); speak(currentProblem.q); }, 1600);
+}
+
+function nextProblem() {
+  if (!currentTopic) { speak('Pick a purple topic first!'); return; }
+  problemIndex++;
+  const list = problems[currentTopic];
+  currentProblem = list[problemIndex % list.length];
+  renderProblem();
+  const intro = TOPIC_INTROS[topic] || "Let's practice!";
+  // Speak topic intro AND read the question out loud automatically!
+  speakSequence([
+    { text: intro, displayText: intro },
+    { text: currentProblem.q, displayText: currentProblem.q }
+  ]);
+}
+
+function nextProblem() {
+  if (!currentTopic) return;
+  const list = problems[currentTopic];
+  currentProblemIdx = (currentProblemIdx + 1) % list.length;
+  currentProblem = list[currentProblemIdx];
+  renderProblem();
+  speak(currentProblem.q);
+}
+
+function renderProblem() {
+  const p = currentProblem;
+  const topicLabel = TOPIC_NAMES[currentTopic] || 'Math Practice';
+  let answerUI = '';
+  if (p.type === 'choice') {
+    answerUI = `<div class="options">
+      ${p.options.map((opt, i) => `<div class="option" onclick="selectOption(${i})">${opt}</div>`).join('')}
+    </div>`;
+  } else {
+    answerUI = `<div class="answer-box">
+      <input type="number" id="answerInput" placeholder="Answer" inputmode="numeric" onkeydown="if(event.key==='Enter') checkNumber()">
+      <input type="text" id="workingsInput" placeholder="Optional: type your working out (e.g. 20 + 10 = 30)" onkeydown="if(event.key==='Enter') checkNumber()">
+      <button class="btn-primary" onclick="checkNumber()">✅ Check my answer</button>
+    </div>`;
+  }
+
+  area.innerHTML = `
+    <div class="problem-header">
+      <span class="topic-badge">📚 ${topicLabel}</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-light" onclick="speak(currentProblem.q)">🔊 Read question</button>
+        <button class="btn-warning" onclick="giveHint()">💡 Hint</button>
+        <button class="btn-secondary" onclick="showTopics()">All topics</button>
+      </div>
+    </div>
+    <div class="problem">${p.q}</div>
+
+    <div class="scratchpad-card">
+      <div class="scratchpad-header">
+        <span class="scratchpad-title">✏️ Draw your working out (pen, stylus, or finger)</span>
+        <div class="draw-tools">
+          <button class="color-dot active" style="background:#1a365d" onclick="setDrawColor('#1a365d', this)" title="Navy"></button>
+          <button class="color-dot" style="background:#2b6cb0" onclick="setDrawColor('#2b6cb0', this)" title="Blue"></button>
+          <button class="color-dot" style="background:#e53e3e" onclick="setDrawColor('#e53e3e', this)" title="Red"></button>
+          <button class="color-dot" style="background:#2f855a" onclick="setDrawColor('#2f855a', this)" title="Green"></button>
+          <button class="color-dot" style="background:#805ad5" onclick="setDrawColor('#805ad5', this)" title="Purple"></button>
+          <button class="tool-btn size-btn active" onclick="setDrawWidth(4, this)">Thin</button>
+          <button class="tool-btn size-btn" onclick="setDrawWidth(8, this)">Med</button>
+          <button class="tool-btn" id="eraserBtn" onclick="toggleEraser()">🧹 Erase</button>
+          <button class="tool-btn" onclick="undoDrawing()">↩️ Undo</button>
+          <button class="tool-btn" onclick="clearDrawing()">🗑️ Clear</button>
+          <button class="tool-btn active" id="gridBtn" onclick="toggleGridPaper()">📐 Grid</button>
+        </div>
+      </div>
+      <div class="canvas-wrap grid-bg" id="canvasWrap">
+        <canvas id="workCanvas"></canvas>
+      </div>
+    </div>
+
+    ${answerUI}
+    <div id="feedback"></div>
+  `;
+  requestAnimationFrame(initDrawingCanvas);
+}
+
+function giveHint() {
+  if (!currentProblem) return;
+  const h = currentProblem.hint || "Let's break the problem into smaller steps! Try drawing it on the pad.";
+  speak(h);
+}
+
+function selectOption(idx) {
+  lastActivity = Date.now();
+  const p = currentProblem;
+  document.querySelectorAll('.option').forEach(function(opt, i) {
+    if (i === p.answer) opt.classList.add('correct');
+    else if (i === idx) opt.classList.add('wrong');
+  });
+  const isCorrect = idx === p.answer;
+  if (isCorrect) {
+    stars++;
+    updateStars();
+  }
+  const note = hasDrawnWork ? 'Nice job showing your drawing too!' : '';
+  showStepByStepExplanation(isCorrect, p, note);
+}
+
+function checkNumber(spokenVal = null) {
+  lastActivity = Date.now();
+  const input = document.getElementById('answerInput');
+  const val = spokenVal !== null ? spokenVal : parseInt(input?.value, 10);
+  if (Number.isNaN(val)) {
+    speak('Type a number in the answer box—or tell me your number out loud!');
+    return;
+  }
+  if (input && spokenVal !== null) input.value = spokenVal;
+  const isCorrect = val === currentProblem.answer;
+  if (isCorrect) {
+    stars++;
+    updateStars();
+  }
+  const note = hasDrawnWork ? 'Awesome job drawing out your workings!' : '';
+  showStepByStepExplanation(isCorrect, currentProblem, note);
+}
+
+function showTopics() {
+  currentTopic = null;
+  currentProblem = null;
+  document.getElementById('problemArea').classList.add('hidden');
+  document.getElementById('topicMenu').classList.remove('hidden');
+  currentTopic = null;
+  speak(`What would you like to practice next, ${CHILD_NAME}?`);
+}
+
+function updateStars() {
+  const el = document.getElementById('progressStars');
+  el.innerHTML = '';
+  for (let i = 0; i < 12; i++) el.innerHTML += '<span class="star ' + (i < stars ? 'earned' : '') + '">⭐</span>';
+}
+
+// Conversational Voice & Text Tutor
+function startListening() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('Speech recognition is not supported in this browser. Try Chrome or Edge, or type in the Ask Miss Lily box!');
+    return;
+  }
+  stopAllSpeech();
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!recognition) {
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+    recognition.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
+      document.getElementById('status').textContent = 'You said: "' + transcript + '"';
+      handleConversation(transcript);
+    };
+    recognition.onerror = () => {
+      isListening = false;
+      document.getElementById('micBtn').classList.remove('btn-listening');
+    };
+    recognition.onend = () => {
+      isListening = false;
+      document.getElementById('micBtn').classList.remove('btn-listening');
+    };
+  }
+  if (!isListening) {
+    recognition.start();
+    isListening = true;
+    document.getElementById('micBtn').classList.add('btn-listening');
+    // Ensure AudioContext is resumed on user gesture (tablet-safe)
+    if (audioContext && audioContext.state === 'suspended') {
+      audioContext.resume();
+    }
+    document.getElementById('status').textContent = 'Listening... talk to Miss Lily!';
+  }
+}
+
+// ==== Microphone Panel Logic ==== //
+let audioContext = null;
+let analyser = null;
+let micStream = null;
+let meterAnimId = null;
+
+function initMicPanel() {
+  const statusEl = document.getElementById('micStatus');
+  const meterBar = document.querySelector('#micMeterBar .fill');
+  const deviceSelect = document.getElementById('micDeviceSelect');
+  const testBtn = document.getElementById('micTestBtn');
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.textContent = 'Mic: unsupported browser';
+    return;
+  }
+
+  // Populate device list
+  navigator.mediaDevices.enumerateDevices().then(devs => {
+    const audioInputs = devs.filter(d => d.kind === 'audioinput');
+    deviceSelect.innerHTML = '';
+    audioInputs.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d.deviceId;
+      opt.textContent = d.label || `Mic ${deviceSelect.length + 1}`;
+      deviceSelect.appendChild(opt);
+    });
+  }).catch(() => {
+    // ignore errors
+  });
+
+  function startMic(deviceId) {
+    const constraints = { audio: deviceId && deviceId !== 'default' ? { deviceId: { exact: deviceId } } : true };
+    navigator.mediaDevices.getUserMedia(constraints).then(stream => {
+      micStream = stream;
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioContext.createMediaStreamSource(stream);
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      statusEl.textContent = 'Mic: listening';
+      updateMeter();
+    }).catch(err => {
+      console.error(err);
+      statusEl.textContent = 'Mic: permission denied';
+    });
+  }
+
+  // Initial start with default device
+  startMic();
+
+  deviceSelect.addEventListener('change', e => {
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+    }
+    startMic(e.target.value);
+  });
+
+  testBtn.addEventListener('click', () => {
+    if (!micStream) {
+      statusEl.textContent = 'Mic: not ready';
+      return;
+    }
+    const recorder = new MediaRecorder(micStream);
+    const chunks = [];
+    recorder.ondataavailable = ev => chunks.push(ev.data);
+    recorder.onstop = () => {
+      const blob = new Blob(chunks);
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.play();
+    };
+    recorder.start();
+    setTimeout(() => recorder.stop(), 3000);
+    statusEl.textContent = 'Mic: testing...';
+  });
+}
+
+function updateMeter() {
+  const meterBar = document.querySelector('#micMeterBar .fill');
+  if (!analyser) return;
+  const dataArray = new Uint8Array(analyser.frequencyBinCount);
+  const draw = () => {
+    analyser.getByteFrequencyData(dataArray);
+    const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+    const percent = Math.min(100, Math.max(0, (avg / 255) * 100));
+    meterBar.style.width = percent + '%';
+    meterAnimId = requestAnimationFrame(draw);
+  };
+  draw();
+}
+
+// Initialize mic panel when page loads (user gesture will later resume AudioContext)
+document.addEventListener('DOMContentLoaded', initMicPanel);
+
+function askMissLilyText() {
+  const inp = document.getElementById('askInput');
+  const txt = (inp.value || '').trim();
+  if (!txt) return;
+  inp.value = '';
+  document.getElementById('status').textContent = 'You asked: "' + txt + '"';
+  handleConversation(txt);
+}
+
+function tryMathQuestion(raw) {
+  const t = raw.toLowerCase().replace(/what's|what is|how much is|calculate|equals|\?|please|can you|show me|tell me/g, ' ').trim();
+  // Simple arithmetic patterns
+  const arith = t.match(/(\d+)\s*(\+|plus|add|and|minus|\-|subtract|take away|\*|x|times|multiplied by|\/|divided by)\s*(\d+)/);
+  if (arith) {
+    const a = parseInt(arith[1], 10), op = arith[2], b = parseInt(arith[3], 10);
+    if (['+', 'plus', 'add', 'and'].includes(op)) {
+      return `Great question! ${a} plus ${b} equals ${a + b}. You can start at ${a} and count up ${b}!`;
+    }
+    if (['-', 'minus', 'take away', 'subtract'].includes(op)) {
+      return `Let's figure it out! ${a} minus ${b} equals ${a - b}. Starting at ${a} and taking away ${b} leaves ${a - b}!`;
+    }
+    if (['*', 'x', 'times', 'multiplied by'].includes(op)) {
+      return `${a} times ${b} means ${a} groups of ${b}, which equals ${a * b}!`;
+    }
+    if (['/', 'divided by'].includes(op) && b !== 0) {
+      return `${a} divided by ${b} equals ${+(a / b).toFixed(2)}!`;
+    }
+  }
+  // Fractions addition/subtraction (e.g., "1/2 plus 1/4")
+  const frac = t.match(/(\d+)\/(\d+)\s*(plus|add|and|minus|subtract)\s*(\d+)\/(\d+)/);
+  if (frac) {
+    const n1 = parseInt(frac[1]), d1 = parseInt(frac[2]);
+    const op = frac[3];
+    const n2 = parseInt(frac[4]), d2 = parseInt(frac[5]);
+    const lcm = d1 * d2 / gcd(d1, d2);
+    const nn1 = n1 * (lcm / d1);
+    const nn2 = n2 * (lcm / d2);
+    const resultNum = op.startsWith('m') ? nn1 - nn2 : nn1 + nn2;
+    const g = gcd(resultNum, lcm);
+    const finalNum = resultNum / g;
+    const finalDen = lcm / g;
+    return `When we ${op.startsWith('m') ? 'subtract' : 'add'} ${n1}/${d1} ${op} ${n2}/${d2}, we first find a common denominator ${lcm}, then ${op.startsWith('m') ? 'subtract' : 'add'} the numerators to get ${resultNum}/${lcm}, which simplifies to ${finalNum}/${finalDen}.`;
+  }
+  // Place value queries
+  const place = t.match(/value of the (\d+) in (\d+)/);
+  if (place) {
+    const digit = parseInt(place[1]);
+    const num = parseInt(place[2]);
+    const str = num.toString().padStart(digit, '0');
+    const idx = str.length - digit;
+    const val = parseInt(str[idx]) * Math.pow(10, digit - 1);
+    return `In ${num}, the ${digit}${digit===1?'st':digit===2?'nd':digit===3?'rd':'th'} digit is ${str[idx]}, which is worth ${val}.`;
+  }
+  // Time conversion (e.g., "what time is 2 hours and 30 minutes?")
+  const time = t.match(/(\d+)\s*hours?\s*and\s*(\d+)\s*minutes?/);
+  if (time) {
+    const hrs = parseInt(time[1]), mins = parseInt(time[2]);
+    const total = (hrs % 12) * 60 + mins;
+    const hourHand = Math.floor(total / 60) % 12 || 12;
+    const minuteHand = total % 60;
+    return `${hrs} hour${hrs===1?'':'s'} and ${mins} minute${mins===1?'':'s'} is ${hourHand}:${minuteHand.toString().padStart(2, '0')} on the clock.`;
+  }
+  // Money change (e.g., "I have a dollar and I spent 75 cents, how much left?")
+  const money = t.match(/(\d+)\s*dollar[s]?\s*and\s*(\d+)\s*cents?\s*spent\s*(\d+)\s*cents?/);
+  if (money) {
+    const dollars = parseInt(money[1]);
+    const startCents = parseInt(money[2]);
+    const spent = parseInt(money[3]);
+    const totalCents = dollars * 100 + startCents - spent;
+    const leftD = Math.floor(totalCents / 100);
+    const leftC = totalCents % 100;
+    return `You started with $${dollars}.${String(startCents).padStart(2, '0')} and spent ${spent} cents, so you have $${leftD}.${String(leftC).padStart(2, '0')} left.`;
+  }
+  // Simple counting sequences (e.g., "count by 3s up to 12")
+  const count = t.match(/count by (\d+)s? up to (\d+)/);
+  if (count) {
+    const step = parseInt(count[1]);
+    const limit = parseInt(count[2]);
+    const seq = [];
+    for (let i = step; i <= limit; i += step) seq.push(i);
+    return `Counting by ${step}s up to ${limit}: ${seq.join(', ')}.`;
+  }
+  // How many tens, hundreds, etc.
+  const mult = t.match(/how many (tens|hundreds|ones) (?:are )?in (\d+)/);
+  if (mult) {
+    const kind = mult[1];
+    const num = parseInt(mult[2]);
+    const divisor = kind === 'tens' ? 10 : kind === 'hundreds' ? 100 : 1;
+    return `There are ${Math.floor(num / divisor)} full ${kind} in ${num}.`;
+  }
+  return null;
+}
+
+function gcd(a, b) { while (b) { const t = b; b = a % b; a = t; } return a; }
+
+async function handleConversation(rawText) {
+  lastActivity = Date.now();
+  const text = rawText.toLowerCase().trim();
+
+  // 1. Optional backend LLM chat if configured later
+  if (LIVE_AVATAR_CONFIG.chatEndpoint) {
+    try {
+      const r = await fetch(LIVE_AVATAR_CONFIG.chatEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: rawText, currentProblem })
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.reply) return speak(d.reply);
+      }
+    } catch (_) {}
+  }
+
+  // 2. Direct math questions ("what is 14 plus 9?")
+  const mathAns = tryMathQuestion(text);
+  if (mathAns) return speak(mathAns);
+
+  // 3. Spoken answer to an open number problem ("is it 38", "38", "my answer is 25")
+  if (currentProblem && currentProblem.type === 'number') {
+    const numMatch = text.match(/^(?:is it |i think |my answer is |it is |it's |answer )?(\d+)$/);
+    if (numMatch) {
+      return checkNumber(parseInt(numMatch[1], 10));
+    }
+  }
+
+  // 4. Problem navigation & help
+  if (text.includes('hint') || text.includes('help') || text.includes('stuck') || text.includes("don't know") || text.includes("don't get")) {
+    if (currentProblem) return giveHint();
+    return speak("It's okay to feel stuck! Let's look at the problem together. Can you tell me what you think the first step is?");
+  }
+  if (text.includes('read') || text.includes('repeat') || text.includes('again')) {
+    if (currentProblem) return speak(currentProblem.q);
+    return speakText();
+  }
+  if (text.includes('next') && currentTopic) return nextProblem();
+  if (text.includes('topic') || text.includes('menu') || text.includes('go back')) return showTopics();
+  if (text.includes('camera') || text.includes('show my work')) return startCamera();
+
+  // 5. Topic requests
+  if (text.includes('measure') || text.includes('length') || text.includes('ruler') || text.includes('centimeter') || text.includes('inch')) return startTopic('measuring');
+  if (text.includes('number line') || text.includes('numberline')) return startTopic('numberline');
+  if (text.includes('bar') || text.includes('model')) return startTopic('barmodel');
+  if (text.includes('add') || text.includes('subtract') || text.includes('plus') || text.includes('minus')) return startTopic('addsub');
+  if (text.includes('word') || text.includes('story')) return startTopic('wordproblems');
+  if (text.includes('place') || text.includes('value') || text.includes('hundred') || text.includes('tens')) return startTopic('placevalue');
+  if (text.includes('time') || text.includes('clock') || text.includes('hour') || text.includes('minute')) return startTopic('time');
+  if (text.includes('money') || text.includes('dollar') || text.includes('cent') || text.includes('coin')) return startTopic('money');
+  if (text.includes('shape') || text.includes('circle') || text.includes('square') || text.includes('triangle')) return startTopic('shapes');
+  if (text.includes('skip') || text.includes('count') || text.includes('by twos') || text.includes('by fives')) return startTopic('skipcount');
+
+  // 6. Warm conversational teacher responses
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening)/.test(text)) {
+    return speak(`Hi ${CHILD_NAME}! I'm so happy to see you! You can ask me any math question, draw on the scratchpad, or pick a topic below.`);
+  }
+  if (text.includes('how are you')) {
+    return speak("I'm doing wonderfully, thank you for asking! How are you feeling about math today?");
+  }
+  if (text.includes('thank')) {
+    return speak(`You're so welcome, ${CHILD_NAME}! You're doing an amazing job!`);
+  }
+  if (text.includes('hard') || text.includes('tired') || text.includes('difficult')) {
+    return speak("I know some math feels tricky at first, and that's completely okay! Take a deep breath—we can draw it out together step by step.");
+  }
+  if (text.includes('easy') || text.includes('fun') || text.includes('love')) {
+    return speak("I love hearing that! You're becoming a real math superstar—let's try another problem!");
+  }
+
+  // Helpful conversational fallback
+  if (currentProblem) {
+    return speak(`I heard you say "${rawText}"! Right now we're working on: ${currentProblem.q} You can draw it out, tell me a number, or say "hint" if you want a clue!`);
+  }
+  return speak(`I heard you say "${rawText}"! You can ask me any math question like "What is 14 plus 9?", or pick one of the math topics below to practice together.`);
+}
+
+// Camera Show-Work
+function startCamera() {
+  document.getElementById('cameraSection').classList.remove('hidden');
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(stream => {
+    document.getElementById('video').srcObject = stream;
+    speak('Show me your work on the camera. When you are ready, tap capture.');
+  }).catch(() => speak('Camera not available. You can still tell me your answer.'));
+}
+
+function captureWork() {
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const preview = document.getElementById('workPreview');
+  preview.src = canvas.toDataURL();
+  preview.classList.remove('hidden');
+  document.getElementById('workFeedback').innerHTML = '<p>I can see your work! Does it look correct to you?</p>';
+  speak('I can see your work. Tell me what you got.');
+}
+
+function stopCamera() {
+  const video = document.getElementById('video');
+  if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+  document.getElementById('cameraSection').classList.add('hidden');
+}
+
+function focusReminder() {
+  const el = document.getElementById('focusReminder');
+  el.style.display = 'block';
+  speak(`Hey ${CHILD_NAME}, eyes on the work please!`);
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+setInterval(() => {
+  if (Date.now() - lastActivity > 90000) {
+    focusReminder();
+    lastActivity = Date.now();
+  }
+}, 30000);
+
+updateStars();
+loadClipManifest().then(() => {
+  setTimeout(() => {
+    speak(`Hi ${CHILD_NAME}! I'm Miss Lily, your math teacher. We can practice measuring, number lines, place value, time, money, shapes, and more. Tap the microphone and tell me what you want to practice today!`);
+  }, 600);
+});
+</script>
+<script>
+
+// ==== Miss Lily Games (Part C) ====
+// Self-contained games area: Quiz Quest, Match It, Math Race, Word Builder, Rewards.
+// Uses the existing question bank (problems), speechSynthesis, Web Audio, localStorage.
+
+// ---- Rewards (stars, badges, progress map; saved in localStorage) ----
+const MLT_RW_KEY = 'mlt_rewards_v1';
+const MLT_NODE_THRESH = [0, 5, 10, 20, 35, 50, 70, 90, 120, 150];
+const MLT_BADGES = [
+  { id: 'quiz_win', label: 'Quiz Champion 🏆' },
+  { id: 'match_win', label: 'Match Master 🧩' },
+  { id: 'race_win', label: 'Race Rocket 🚀' },
+  { id: 'words_win', label: 'Word Wizard 🐝' },
+  { id: 'streak5', label: 'Streak Star 🔥' },
+  { id: 'star50', label: 'Fifty Stars ⭐' }
+];
+const RW = { stars: 0, badges: [], nodes: 1 };
+function mlLoadRW() {
+  try {
+    const s = JSON.parse(localStorage.getItem(MLT_RW_KEY));
+    if (s) { RW.stars = s.stars || 0; RW.badges = s.badges || []; RW.nodes = s.nodes || 1; }
+  } catch (e) { /* first visit */ }
+  if (RW.nodes < 1) RW.nodes = 1;
+}
+function mlSaveRW() { try { localStorage.setItem(MLT_RW_KEY, JSON.stringify(RW)); } catch (e) {} }
+function mlUnlockedNodes() {
+  let n = 1;
+  for (let i = 1; i < MLT_NODE_THRESH.length; i++) if (RW.stars >= MLT_NODE_THRESH[i]) n = i + 1;
+  return n;
+}
+function mlAwardStars(n) {
+  RW.stars += n;
+  const before = RW.nodes;
+  RW.nodes = mlUnlockedNodes();
+  if (RW.nodes > before) mlSpeak('Wow! You unlocked a new star on your adventure map! Great job!');
+  if (RW.stars >= 50) mlGrantBadge('star50');
+  mlSaveRW();
+  mlRenderStarsHeader();
+}
+function mlGrantBadge(id) {
+  if (!RW.badges.includes(id)) {
+    const b = MLT_BADGES.find(x => x.id === id);
+    RW.badges.push(id);
+    mlSaveRW();
+    if (b) mlSpeak('You earned a new badge: ' + b.label + '!');
+  }
+}
+function mlRenderStarsHeader() {
+  const el = document.getElementById('mlStarsHeader');
+  if (el) el.textContent = '⭐ ' + RW.stars;
+}
+
+// ---- Shared helpers ----
+function mlSpeak(text) {
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.95; u.pitch = 1.1; u.lang = 'en-US';
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch (e) { /* speech unavailable */ }
+}
+let mlAudioCtx = null;
+function mlEnsureAudio() {
+  if (!mlAudioCtx) { try { mlAudioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (mlAudioCtx.state === 'suspended') mlAudioCtx.resume();
+  return mlAudioCtx;
+}
+function mlTone(freq, dur, delay, type, vol) {
+  const ac = mlEnsureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  o.connect(g); g.connect(ac.destination);
+  const t = ac.currentTime + (delay || 0);
+  g.gain.setValueAtTime(vol || 0.15, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function mlSfxCorrect() { mlTone(523, 0.12, 0); mlTone(784, 0.15, 0.12); }
+function mlSfxWrong() { mlTone(196, 0.25, 0, 'square', 0.08); }
+function mlSfxWin() { [523, 659, 784, 1047].forEach((f, i) => mlTone(f, 0.18, i * 0.12)); }
+function mlConfetti() {
+  const c = document.createElement('canvas');
+  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+  document.body.appendChild(c);
+  const ctx = c.getContext('2d');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  const colors = ['#e53e3e', '#f6ad55', '#f6e05e', '#68d391', '#63b3ed', '#b794f4', '#f687b3'];
+  const parts = [];
+  for (let i = 0; i < 130; i++) {
+    parts.push({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.3,
+      w: 6 + Math.random() * 8, h: 8 + Math.random() * 8,
+      vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 4,
+      rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+      color: colors[i % colors.length] });
+  }
+  const t0 = performance.now();
+  (function draw(t) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    if (t - t0 < 3000) requestAnimationFrame(draw); else c.remove();
+  })(t0);
+}
+function mlShuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function mlAllQuestions() {
+  const out = [];
+  for (const t of Object.keys(problems)) for (const q of problems[t] || []) out.push(q);
+  return out;
+}
+function mlGameArea() { return document.getElementById('mlGameArea'); }
+function mlBackButton(fn) {
+  const b = document.createElement('button');
+  b.className = 'ml-btn ml-btn-back';
+  b.textContent = '🏠 Games menu';
+  b.onclick = fn;
+  return b;
+}
+function mlNumberPad(onDigit, onBack, onOk, okLabel) {
+  const pad = document.createElement('div');
+  pad.className = 'ml-numpad';
+  ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'ml-numpad-key' + (k === '✓' ? ' ml-key-ok' : '');
+    b.textContent = k === '✓' ? (okLabel || '✓') : k;
+    b.onclick = () => { if (k === '⌫') onBack(); else if (k === '✓') onOk(); else onDigit(k); };
+    pad.appendChild(b);
+  });
+  return pad;
+}
+
+// ---- 1. Quiz Quest: timed quiz rounds, points, streaks, lives, sounds, confetti ----
+const QQ = { timer: null, timeLeft: 0, qIdx: 0, questions: [], score: 0, streak: 0, lives: 3, entry: '', active: false };
+function startQuizQuest() {
+  mlEnsureAudio();
+  QQ.questions = mlShuffle(mlAllQuestions()).slice(0, 10);
+  QQ.qIdx = 0; QQ.score = 0; QQ.streak = 0; QQ.lives = 3; QQ.active = true; QQ.entry = '';
+  mlSpeak('Quiz Quest! Answer 10 questions before time runs out. Watch your lives, and build a streak!');
+  qqRender();
+}
+function qqRender() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  area.classList.remove('hidden');
+  if (QQ.qIdx >= QQ.questions.length) { return qqFinish(true); }
+  const q = QQ.questions[QQ.qIdx];
+  const card = document.createElement('div'); card.className = 'ml-card';
+  card.appendChild(mlBackButton(startQuizQuestMenu));
+  const hud = document.createElement('div'); hud.className = 'ml-hud';
+  hud.innerHTML = '<span>❤️'.repeat(Math.max(0, QQ.lives)) + '</span><span>🔥 ' + QQ.streak + '</span><span>⭐ ' + QQ.score + '</span><span id="qqTimer">⏳ 20</span>';
+  card.appendChild(hud);
+  const h = document.createElement('h3'); h.textContent = '🗺️ Quiz Quest — Question ' + (QQ.qIdx + 1) + ' of ' + QQ.questions.length;
+  card.appendChild(h);
+  const p = document.createElement('div'); p.className = 'ml-question'; p.textContent = q.q; card.appendChild(p);
+  if (q.type === 'choice') {
+    const opts = document.createElement('div'); opts.className = 'ml-options';
+    q.options.forEach((opt, i) => {
+      const b = document.createElement('button'); b.className = 'ml-btn ml-btn-option';
+      b.textContent = opt;
+      b.onclick = () => qqAnswer(String(q.answer) === String(i), q, opt);
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+  } else {
+    QQ.entry = '';
+    const out = document.createElement('div'); out.className = 'ml-entry'; out.id = 'qqEntry'; out.textContent = '?';
+    card.appendChild(out);
+    card.appendChild(mlNumberPad(
+      d => { QQ.entry = (QQ.entry + d).slice(0, 6); out.textContent = QQ.entry; },
+      () => { QQ.entry = QQ.entry.slice(0, -1); out.textContent = QQ.entry || '?'; },
+      () => qqAnswer(String(q.answer) === QQ.entry, q, QQ.entry)
+    ));
+  }
+  area.appendChild(card);
+  qqStartTimer(20);
+}
+function qqStartTimer(sec) {
+  clearInterval(QQ.timer);
+  QQ.timeLeft = sec;
+  const el = () => document.getElementById('qqTimer');
+  if (el()) el().textContent = '⏳ ' + QQ.timeLeft;
+  QQ.timer = setInterval(() => {
+    QQ.timeLeft--;
+    if (el()) el().textContent = '⏳ ' + QQ.timeLeft;
+    if (QQ.timeLeft <= 0) { clearInterval(QQ.timer); qqAnswer(false, null, 'timeout'); }
+  }, 1000);
+}
+function qqAnswer(correct, q, given) {
+  if (!QQ.active) return;
+  clearInterval(QQ.timer);
+  const area = mlGameArea();
+  if (correct) {
+    QQ.score += 10 + Math.max(0, QQ.timeLeft);
+    QQ.streak++;
+    mlSfxCorrect();
+    if (QQ.streak > 0 && QQ.streak % 3 === 0) { mlSpeak('Streak of ' + QQ.streak + '! You are on fire!'); mlGrantBadge('streak5'); QQ.score += 5; }
+    if (q && q.explain) mlSpeak('Correct! ' + q.explain);
+  } else {
+    QQ.lives--; QQ.streak = 0;
+    mlSfxWrong();
+    mlSpeak(q ? 'Not quite. The answer is ' + q.answer + '. ' + (q.explain || '') : 'Time is up!');
+    if (QQ.lives <= 0) { QQ.active = false; return qqFinish(false); }
+  }
+  QQ.qIdx++;
+  setTimeout(qqRender, correct ? 600 : 1400);
+}
+function qqFinish(won) {
+  const stars = won ? Math.max(3, Math.round(QQ.score / 12)) : 1;
+  mlAwardStars(stars);
+  if (won) { mlSfxWin(); mlConfetti(); mlGrantBadge('quiz_win'); mlSpeak('Quiz Quest complete! You scored ' + QQ.score + ' points and earned ' + stars + ' stars!'); }
+  else mlSpeak('Good try! You earned ' + stars + ' star. Play again to keep going!');
+  const area = mlGameArea();
+  area.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'ml-card ml-card-win';
+  card.innerHTML = '<h3>' + (won ? '🏆 Quiz Quest Complete!' : '💪 Good Try!') + '</h3><div class="ml-big">Score: ' + QQ.score + '</div><div class="ml-big">⭐ +' + stars + '</div>';
+  const again = document.createElement('button'); again.className = 'ml-btn ml-btn-primary'; again.textContent = '🔁 Play again';
+  again.onclick = startQuizQuest;
+  card.appendChild(again);
+  card.appendChild(mlBackButton(startQuizQuestMenu));
+  area.appendChild(card);
+}
+function startQuizQuestMenu() { clearInterval(QQ.timer); QQ.active = false; mlShowGamesMenu(); }
+
+// ---- 2. Match It: touch-friendly drag-and-drop (plus tap-tap) matching ----
+const MI = { pairs: [], left: [], right: [], selLeft: null, matched: 0, timer: null, seconds: 0, active: false };
+function startMatchIt() {
+  mlEnsureAudio();
+  const ops = [];
+  while (ops.length < 6) {
+    const a = 2 + Math.floor(Math.random() * 10), b = 1 + Math.floor(Math.random() * 10);
+    const sum = a + b;
+    if (!ops.some(o => o.sum === sum)) ops.push({ a, b, sum });
+  }
+  MI.pairs = ops; MI.left = mlShuffle(ops); MI.right = mlShuffle(ops);
+  MI.selLeft = null; MI.matched = 0; MI.seconds = 0; MI.active = true;
+  mlSpeak('Match It! Drag each sum onto its answer. You can also tap a sum, then tap its answer!');
+  miRender();
+  clearInterval(MI.timer);
+  MI.timer = setInterval(() => { MI.seconds++; const el = document.getElementById('miTimer'); if (el) el.textContent = '⏱️ ' + MI.seconds + 's'; }, 1000);
+}
+function miRender() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  area.classList.remove('hidden');
+  const card = document.createElement('div'); card.className = 'ml-card';
+  card.appendChild(mlBackButton(miQuit));
+  const h = document.createElement('h3'); h.textContent = '🧩 Match It'; card.appendChild(h);
+  const hud = document.createElement('div'); hud.className = 'ml-hud';
+  hud.innerHTML = '<span id="miTimer">⏱️ 0s</span><span>✅ ' + MI.matched + ' / ' + MI.pairs.length + '</span>';
+  card.appendChild(hud);
+  const board = document.createElement('div'); board.className = 'ml-match-board';
+  const colL = document.createElement('div'); colL.className = 'ml-match-col';
+  const colR = document.createElement('div'); colR.className = 'ml-match-col';
+  MI.left.forEach(o => colL.appendChild(miTile(o, 'sum')));
+  MI.right.forEach(o => colR.appendChild(miTile(o, 'ans')));
+  board.appendChild(colL); board.appendChild(colR);
+  card.appendChild(board);
+  area.appendChild(card);
+}
+function miTile(o, kind) {
+  const t = document.createElement('div');
+  t.className = 'ml-tile' + (o.done ? ' ml-tile-done' : '');
+  t.textContent = kind === 'sum' ? (o.a + ' + ' + o.b) : String(o.sum);
+  t.dataset.sum = String(o.sum);
+  if (o.done) { t.style.opacity = '0.45'; return t; }
+  // tap-tap matching
+  t.onclick = () => {
+    if (o.done) return;
+    if (kind === 'sum') {
+      if (MI.selLeft) MI.selLeft.classList.remove('ml-tile-sel');
+      MI.selLeft = t; t.classList.add('ml-tile-sel');
+    } else if (MI.selLeft) {
+      miTryMatch(MI.selLeft, t);
+      MI.selLeft = null;
+    }
+  };
+  // pointer drag-and-drop (touch + mouse)
+  let drag = null;
+  t.addEventListener('pointerdown', e => {
+    if (o.done) return;
+    if (kind === 'ans') return; // answers are drop targets
+    drag = t.cloneNode(true);
+    drag.className = 'ml-tile ml-tile-drag';
+    drag.style.position = 'fixed'; drag.style.left = e.clientX + 'px'; drag.style.top = e.clientY + 'px';
+    drag.style.pointerEvents = 'none';
+    document.body.appendChild(drag);
+    t.setPointerCapture(e.pointerId);
+  });
+  t.addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.style.left = e.clientX + 'px'; drag.style.top = e.clientY + 'px';
+  });
+  t.addEventListener('pointerup', e => {
+    if (!drag) return;
+    drag.remove(); drag = null;
+    const target = document.elementFromPoint(e.clientX, e.clientY);
+    const drop = target && target.closest ? target.closest('.ml-tile') : null;
+    if (drop && drop !== t && drop.dataset.sum) miTryMatch(t, drop);
+  });
+  t.addEventListener('pointercancel', () => { if (drag) { drag.remove(); drag = null; } });
+  return t;
+}
+function miTryMatch(sumTile, ansTile) {
+  if (sumTile.dataset.sum === ansTile.dataset.sum) {
+    const o = MI.pairs.find(p => String(p.sum) === sumTile.dataset.sum);
+    if (o) o.done = true;
+    MI.matched++;
+    mlSfxCorrect();
+    sumTile.classList.remove('ml-tile-sel');
+    sumTile.classList.add('ml-tile-done'); sumTile.style.opacity = '0.45';
+    ansTile.classList.add('ml-tile-done'); ansTile.style.opacity = '0.45';
+    sumTile.onclick = null; ansTile.onclick = null;
+    const hud = document.querySelector('.ml-hud span:last-child');
+    if (hud) hud.textContent = '✅ ' + MI.matched + ' / ' + MI.pairs.length;
+    if (MI.matched === MI.pairs.length) miFinish();
+  } else {
+    mlSfxWrong();
+    sumTile.classList.remove('ml-tile-sel');
+    sumTile.classList.add('ml-tile-shake'); ansTile.classList.add('ml-tile-shake');
+    setTimeout(() => { sumTile.classList.remove('ml-tile-shake'); ansTile.classList.remove('ml-tile-shake'); }, 400);
+  }
+}
+function miFinish() {
+  clearInterval(MI.timer);
+  const stars = MI.seconds <= 30 ? 5 : (MI.seconds <= 60 ? 3 : 2);
+  mlAwardStars(stars);
+  mlSfxWin(); mlConfetti(); mlGrantBadge('match_win');
+  mlSpeak('All matched in ' + MI.seconds + ' seconds! You earned ' + stars + ' stars!');
+  const area = mlGameArea();
+  area.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'ml-card ml-card-win';
+  card.innerHTML = '<h3>🧩 All Matched!</h3><div class="ml-big">⏱️ ' + MI.seconds + ' seconds</div><div class="ml-big">⭐ +' + stars + '</div>';
+  const again = document.createElement('button'); again.className = 'ml-btn ml-btn-primary'; again.textContent = '🔁 Play again';
+  again.onclick = startMatchIt;
+  card.appendChild(again);
+  card.appendChild(mlBackButton(miQuit));
+  area.appendChild(card);
+}
+function miQuit() { clearInterval(MI.timer); MI.active = false; mlShowGamesMenu(); }
+
+// ---- 3. Math Race: race-the-clock with a moving racer ----
+const MR = { timer: null, timeLeft: 60, pos: 0, goal: 10, q: null, entry: '', active: false, correct: 0 };
+function startMathRace() {
+  mlEnsureAudio();
+  MR.timeLeft = 60; MR.pos = 0; MR.correct = 0; MR.entry = ''; MR.active = true;
+  mlSpeak('Math Race! Answer as fast as you can. Each correct answer moves your racer to the finish line!');
+  mrRender();
+  clearInterval(MR.timer);
+  MR.timer = setInterval(() => {
+    MR.timeLeft--;
+    const el = document.getElementById('mrTimer'); if (el) el.textContent = '⏳ ' + MR.timeLeft;
+    if (MR.timeLeft <= 0) { clearInterval(MR.timer); mrFinish(MR.pos >= MR.goal); }
+  }, 1000);
+}
+function mrNextQuestion() {
+  const a = 2 + Math.floor(Math.random() * 12), b = 1 + Math.floor(Math.random() * 9);
+  const plus = Math.random() < 0.6;
+  MR.q = plus ? { text: a + ' + ' + b + ' = ?', ans: a + b } : { text: Math.max(a, b) + ' − ' + Math.min(a, b) + ' = ?', ans: Math.max(a, b) - Math.min(a, b) };
+  MR.entry = '';
+  const el = document.getElementById('mrQuestion'); if (el) el.textContent = MR.q.text;
+  const out = document.getElementById('mrEntry'); if (out) out.textContent = '?';
+}
+function mrRender() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  area.classList.remove('hidden');
+  const card = document.createElement('div'); card.className = 'ml-card';
+  card.appendChild(mlBackButton(mrQuit));
+  const h = document.createElement('h3'); h.textContent = '🏁 Math Race'; card.appendChild(h);
+  const hud = document.createElement('div'); hud.className = 'ml-hud';
+  hud.innerHTML = '<span id="mrTimer">⏳ 60</span><span>✅ ' + MR.correct + '</span>';
+  card.appendChild(hud);
+  const track = document.createElement('div'); track.className = 'ml-track';
+  track.innerHTML = '<div class="ml-track-line"></div><div class="ml-racer" id="mrRacer">🛴</div><div class="ml-flag">🏁</div>';
+  card.appendChild(track);
+  const q = document.createElement('div'); q.className = 'ml-question'; q.id = 'mrQuestion';
+  card.appendChild(q);
+  const out = document.createElement('div'); out.className = 'ml-entry'; out.id = 'mrEntry'; out.textContent = '?';
+  card.appendChild(out);
+  card.appendChild(mlNumberPad(
+    d => { MR.entry = (MR.entry + d).slice(0, 4); out.textContent = MR.entry; },
+    () => { MR.entry = MR.entry.slice(0, -1); out.textContent = MR.entry || '?'; },
+    () => mrCheck()
+  ));
+  area.appendChild(card);
+  mrNextQuestion();
+  mrMoveRacer();
+}
+function mrMoveRacer() {
+  const r = document.getElementById('mrRacer');
+  if (r) r.style.left = 'calc(' + (MR.pos / MR.goal) * 92 + '% - 18px)';
+}
+function mrCheck() {
+  if (!MR.active || !MR.q) return;
+  if (Number(MR.entry) === MR.q.ans) {
+    MR.correct++; MR.pos++;
+    mlSfxCorrect();
+    mrMoveRacer();
+    if (MR.pos >= MR.goal) { clearInterval(MR.timer); return mrFinish(true); }
+    mrNextQuestion();
+  } else {
+    mlSfxWrong();
+    const out = document.getElementById('mrEntry');
+    if (out) { out.classList.add('ml-tile-shake'); setTimeout(() => out.classList.remove('ml-tile-shake'), 400); }
+    MR.entry = '';
+    setTimeout(() => { const o = document.getElementById('mrEntry'); if (o) o.textContent = '?'; }, 400);
+    mlSpeak('Try again! ' + MR.q.text);
+  }
+}
+function mrFinish(won) {
+  MR.active = false;
+  const stars = won ? 5 : Math.max(1, MR.correct / 2 | 0);
+  mlAwardStars(stars);
+  if (won) { mlSfxWin(); mlConfetti(); mlGrantBadge('race_win'); mlSpeak('You reached the finish line with ' + (60 - MR.timeLeft) + ' seconds to spare! Five stars!'); }
+  else mlSpeak('Time is up! You answered ' + MR.correct + ' correctly and earned ' + stars + ' stars. Try again!');
+  const area = mlGameArea();
+  area.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'ml-card ml-card-win';
+  card.innerHTML = '<h3>' + (won ? '🏁 You Win the Race!' : '⏱️ Time is Up!') + '</h3><div class="ml-big">✅ ' + MR.correct + ' correct</div><div class="ml-big">⭐ +' + stars + '</div>';
+  const again = document.createElement('button'); again.className = 'ml-btn ml-btn-primary'; again.textContent = '🔁 Race again';
+  again.onclick = startMathRace;
+  card.appendChild(again);
+  card.appendChild(mlBackButton(mrQuit));
+  area.appendChild(card);
+}
+function mrQuit() { clearInterval(MR.timer); MR.active = false; mlShowGamesMenu(); }
+
+// ---- 4. Word Builder (Spelling Bee): letter tiles, Miss Lily says the word ----
+const WB = { words: [], idx: 0, built: '', tiles: [], round: 0, active: false };
+const WB_WORDS = ['cat', 'dog', 'sun', 'hat', 'bed', 'fish', 'star', 'tree', 'book', 'frog', 'moon', 'bird', 'cake', 'rain', 'ship', 'goat', 'duck', 'train', 'cloud', 'smile'];
+function startWordBuilder() {
+  mlEnsureAudio();
+  WB.words = mlShuffle(WB_WORDS).slice(0, 8);
+  WB.idx = 0; WB.round = 0; WB.built = ''; WB.active = true;
+  mlSpeak('Word Builder! I will say a word. Tap the letters in order to spell it. Ready?');
+  wbRender();
+}
+function wbRender() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  area.classList.remove('hidden');
+  if (WB.idx >= WB.words.length) return wbFinish();
+  const word = WB.words[WB.idx];
+  WB.built = '';
+  const card = document.createElement('div'); card.className = 'ml-card';
+  card.appendChild(mlBackButton(wbQuit));
+  const h = document.createElement('h3'); h.textContent = '🐝 Word Builder — Word ' + (WB.idx + 1) + ' of ' + WB.words.length;
+  card.appendChild(h);
+  const hear = document.createElement('button'); hear.className = 'ml-btn ml-btn-hear';
+  hear.textContent = '🔊 Hear the word';
+  hear.onclick = () => mlSpeak('Spell... ' + word + '. ' + word.split('').join('... '));
+  card.appendChild(hear);
+  const slots = document.createElement('div'); slots.className = 'ml-slots'; slots.id = 'wbSlots';
+  for (let i = 0; i < word.length; i++) { const s = document.createElement('div'); s.className = 'ml-slot'; slots.appendChild(s); }
+  card.appendChild(slots);
+  const tiles = document.createElement('div'); tiles.className = 'ml-tiles';
+  const letters = mlShuffle(word.split(''));
+  letters.forEach(L => {
+    const b = document.createElement('button'); b.className = 'ml-letter';
+    b.textContent = L.toUpperCase();
+    b.onclick = () => wbTap(L, b);
+    tiles.appendChild(b);
+  });
+  card.appendChild(tiles);
+  const clear = document.createElement('button'); clear.className = 'ml-btn ml-btn-clear'; clear.textContent = '🧹 Clear';
+  clear.onclick = () => { WB.built = ''; wbPaintSlots(word); };
+  card.appendChild(clear);
+  area.appendChild(card);
+  mlSpeak('Spell... ' + word + '. ' + word.split('').join('... '));
+}
+function wbPaintSlots(word) {
+  const slots = document.getElementById('wbSlots'); if (!slots) return;
+  const kids = slots.children;
+  for (let i = 0; i < kids.length; i++) {
+    kids[i].textContent = WB.built[i] ? WB.built[i].toUpperCase() : '';
+    kids[i].classList.remove('ml-slot-bad');
+  }
+}
+function wbTap(L, btn) {
+  const word = WB.words[WB.idx];
+  if (WB.built.length >= word.length) return;
+  if (word[WB.built.length] === L) {
+    WB.built += L;
+    mlTone(600 + WB.built.length * 60, 0.08, 0, 'sine', 0.12);
+    wbPaintSlots(word);
+    if (WB.built === word) {
+      mlSfxCorrect();
+      WB.idx++;
+      setTimeout(wbRender, 700);
+    }
+  } else {
+    mlSfxWrong();
+    btn.classList.add('ml-tile-shake');
+    setTimeout(() => btn.classList.remove('ml-tile-shake'), 400);
+    mlSpeak('Oops! Listen again... ' + word);
+  }
+}
+function wbFinish() {
+  const stars = 5;
+  mlAwardStars(stars);
+  mlSfxWin(); mlConfetti(); mlGrantBadge('words_win');
+  mlSpeak('You spelled all the words! You are a word wizard! Five stars!');
+  const area = mlGameArea();
+  area.innerHTML = '';
+  const card = document.createElement('div'); card.className = 'ml-card ml-card-win';
+  card.innerHTML = '<h3>🐝 Word Wizard!</h3><div class="ml-big">✅ ' + WB.words.length + ' words spelled</div><div class="ml-big">⭐ +' + stars + '</div>';
+  const again = document.createElement('button'); again.className = 'ml-btn ml-btn-primary'; again.textContent = '🔁 Play again';
+  again.onclick = startWordBuilder;
+  card.appendChild(again);
+  card.appendChild(mlBackButton(wbQuit));
+  area.appendChild(card);
+}
+function wbQuit() { WB.active = false; mlShowGamesMenu(); }
+
+// ---- 5. Rewards: stars, badges, progress map ----
+function showRewards() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  area.classList.remove('hidden');
+  mlLoadRW();
+  const card = document.createElement('div'); card.className = 'ml-card';
+  card.appendChild(mlBackButton(mlShowGamesMenu));
+  const h = document.createElement('h3'); h.textContent = '⭐ My Rewards'; card.appendChild(h);
+  const big = document.createElement('div'); big.className = 'ml-big'; big.textContent = '⭐ ' + RW.stars + ' stars';
+  card.appendChild(big);
+  const bh = document.createElement('h4'); bh.textContent = 'Badges'; card.appendChild(bh);
+  const bgrid = document.createElement('div'); bgrid.className = 'ml-badges';
+  MLT_BADGES.forEach(b => {
+    const d = document.createElement('div');
+    d.className = 'ml-badge' + (RW.badges.includes(b.id) ? '' : ' ml-badge-locked');
+    d.textContent = RW.badges.includes(b.id) ? b.label : '🔒 ' + b.label.replace(/[^\s]/g, '•');
+    bgrid.appendChild(d);
+  });
+  card.appendChild(bgrid);
+  const mh = document.createElement('h4'); mh.textContent = 'Adventure Map'; card.appendChild(mh);
+  const map = document.createElement('div'); map.className = 'ml-map';
+  for (let i = 0; i < MLT_NODE_THRESH.length; i++) {
+    const n = document.createElement('div');
+    const unlocked = RW.nodes > i;
+    n.className = 'ml-map-node' + (unlocked ? ' ml-node-on' : '');
+    n.textContent = unlocked ? '🌟' : '🔒';
+    n.title = MLT_NODE_THRESH[i] + ' stars';
+    map.appendChild(n);
+  }
+  card.appendChild(map);
+  const mapNote = document.createElement('div'); mapNote.className = 'ml-note';
+  mapNote.textContent = 'Unlock the next star at ' + (MLT_NODE_THRESH[Math.min(RW.nodes, MLT_NODE_THRESH.length - 1)]) + ' total stars. Keep playing games to earn more!';
+  card.appendChild(mapNote);
+  const cheer = document.createElement('button'); cheer.className = 'ml-btn ml-btn-hear'; cheer.textContent = '💬 Miss Lily, cheer for me!';
+  cheer.onclick = () => mlSpeak('You have ' + RW.stars + ' stars! ' + (RW.stars >= 50 ? 'You are a superstar! I am so proud of you!' : 'Keep playing games to earn more stars. You can do it!'));
+  card.appendChild(cheer);
+  area.appendChild(card);
+}
+
+// ---- Dashboard button: leave any page without losing progress ----
+const ML_PAUSE = { topicOpen: false, gameOpen: false };
+function mlDashBtn() { return document.getElementById('mlDashBtn'); }
+function mlAnyGameVisible() {
+  const area = mlGameArea();
+  return !!(area && area.childElementCount > 0 && !area.classList.contains('hidden'));
+}
+function mlUpdateDashBtn() {
+  const btn = mlDashBtn(); if (!btn) return;
+  const problemOpen = !document.getElementById('problemArea').classList.contains('hidden');
+  btn.style.display = (problemOpen || mlAnyGameVisible()) ? 'block' : 'none';
+}
+function mlPauseTimers() {
+  if (typeof QQ !== 'undefined') clearInterval(QQ.timer);
+  if (typeof MI !== 'undefined') clearInterval(MI.timer);
+  if (typeof MR !== 'undefined') clearInterval(MR.timer);
+}
+function mlResumeTimers() {
+  if (typeof QQ !== 'undefined' && QQ.active && QQ.timeLeft > 0) qqStartTimer(QQ.timeLeft);
+  if (typeof MI !== 'undefined' && MI.active) {
+    clearInterval(MI.timer);
+    MI.timer = setInterval(() => { MI.seconds++; const el = document.getElementById('miTimer'); if (el) el.textContent = '⏱️ ' + MI.seconds + 's'; }, 1000);
+  }
+  if (typeof MR !== 'undefined' && MR.active) {
+    clearInterval(MR.timer);
+    MR.timer = setInterval(() => {
+      MR.timeLeft--;
+      const el = document.getElementById('mrTimer'); if (el) el.textContent = '⏳ ' + MR.timeLeft;
+      if (MR.timeLeft <= 0) { clearInterval(MR.timer); mrFinish(MR.pos >= MR.goal); }
+    }, 1000);
+  }
+}
+function mlGoDashboard() {
+  const problemArea = document.getElementById('problemArea');
+  const problemOpen = !problemArea.classList.contains('hidden');
+  const gameOpen = mlAnyGameVisible();
+  if (!problemOpen && !gameOpen) return;
+  ML_PAUSE.topicOpen = problemOpen;
+  ML_PAUSE.gameOpen = gameOpen;
+  try { stopAllSpeech(); } catch (e) {}
+  mlPauseTimers();
+  if (problemOpen) {
+    problemArea.classList.add('hidden');
+    document.getElementById('topicMenu').classList.remove('hidden');
+  }
+  const area = mlGameArea();
+  if (area && gameOpen) area.classList.add('hidden');
+  mlShowResumeCard();
+  mlUpdateDashBtn();
+  try { mlSpeak('Back to the dashboard! Tap Resume to keep going right where you left off.'); } catch (e) {}
+}
+function mlShowResumeCard() {
+  let card = document.getElementById('mlResumeCard');
+  if (!card) {
+    card = document.createElement('div'); card.id = 'mlResumeCard'; card.className = 'ml-resume-card';
+    const b = document.createElement('button'); b.className = 'ml-btn ml-btn-primary'; b.textContent = '▶ Resume where you left off';
+    b.onclick = mlResumeFromDashboard;
+    card.appendChild(b);
+    const menu = document.getElementById('topicMenu');
+    menu.parentNode.insertBefore(card, menu);
+  }
+  card.classList.remove('hidden');
+}
+function mlHideResumeCard() {
+  const card = document.getElementById('mlResumeCard'); if (card) card.classList.add('hidden');
+}
+function mlClearPause() {
+  ML_PAUSE.topicOpen = false; ML_PAUSE.gameOpen = false;
+  mlHideResumeCard();
+  const area = mlGameArea(); if (area) area.classList.remove('hidden');
+  mlUpdateDashBtn();
+}
+function mlResumeFromDashboard() {
+  mlHideResumeCard();
+  const area = mlGameArea();
+  if (ML_PAUSE.gameOpen && area && area.childElementCount > 0) {
+    area.classList.remove('hidden');
+    mlResumeTimers();
+  }
+  if (ML_PAUSE.topicOpen && typeof currentTopic !== 'undefined' && currentTopic) {
+    document.getElementById('topicMenu').classList.add('hidden');
+    document.getElementById('problemArea').classList.remove('hidden');
+  }
+  ML_PAUSE.topicOpen = false; ML_PAUSE.gameOpen = false;
+  mlUpdateDashBtn();
+}
+document.addEventListener('DOMContentLoaded', function () {
+  const area = mlGameArea();
+  const problemArea = document.getElementById('problemArea');
+  if (window.MutationObserver) {
+    const obs = new MutationObserver(mlUpdateDashBtn);
+    if (area) obs.observe(area, { childList: true, attributes: true, attributeFilter: ['class'] });
+    if (problemArea) obs.observe(problemArea, { attributes: true, attributeFilter: ['class'] });
+  }
+  mlUpdateDashBtn();
+});
+window.mlGoDashboard = mlGoDashboard;
+
+// ---- Games menu ----
+function mlShowGamesMenu() {
+  const area = mlGameArea(); if (!area) return;
+  area.innerHTML = '';
+  mlRenderStarsHeader();
+}
+document.addEventListener('DOMContentLoaded', function () {
+  mlLoadRW();
+  mlRenderStarsHeader();
+  // unlock audio on first user gesture (tablet safe)
+  const unlock = () => { mlEnsureAudio(); document.removeEventListener('pointerdown', unlock); };
+  document.addEventListener('pointerdown', unlock);
+});
+// expose to inline onclick handlers
+window.startQuizQuest = startQuizQuest;
+window.startMatchIt = startMatchIt;
+window.startMathRace = startMathRace;
+window.startWordBuilder = startWordBuilder;
+window.showRewards = showRewards;
+window.mlShowGamesMenu = mlShowGamesMenu;
+
+
+</script>
+<script>
+// ==== Child name gate (Amazon Appstore / shared tablets) ====
+// Every launch asks for the child's name (pre-filled with the last name used),
+// so any kid can use the app and Miss Lily greets them by name.
+window.CHILD_NAME = 'friend';
+function mltSanitizeName(raw) {
+  var n = String(raw || '').replace(/[^A-Za-z\s'-]/g, '').trim().slice(0, 20);
+  if (n) n = n.charAt(0).toUpperCase() + n.slice(1);
+  return n;
+}
+function mltApplyChildName(name) {
+  window.CHILD_NAME = name;
+  document.title = name + "'s Math Tutor - Miss Lily";
+  var h = document.getElementById('appTitle');
+  if (h) h.textContent = '🌟 ' + name + "'s Math Tutor 🌟";
+  try { localStorage.setItem('mlt_child_name', name); } catch (e) {}
+}
+function mltShowNameGate() {
+  var gate = document.getElementById('nameGate');
+  var input = document.getElementById('childNameInput');
+  if (!gate || !input) return;
+  try { input.value = localStorage.getItem('mlt_child_name') || ''; } catch (e) {}
+  gate.style.display = 'flex';
+  function start() {
+    var name = mltSanitizeName(input.value);
+    if (!name) {
+      input.style.borderColor = '#e53e3e';
+      setTimeout(function () { input.style.borderColor = '#d6bcfa'; }, 600);
+      return;
+    }
+    mltApplyChildName(name);
+    gate.style.display = 'none';
+    var st = document.getElementById('speechText');
+    if (st) st.textContent = 'Hi ' + name + "! I'm Miss Lily. Ready to do some fun math together? Tap a topic or talk to me!";
+    try { speak('Hi ' + name + "! I'm Miss Lily. Let's do some fun math together!"); } catch (e) {}
+  }
+  var btn = document.getElementById('nameGateStart');
+  if (btn) btn.onclick = start;
+  input.onkeydown = function (e) { if (e.key === 'Enter') start(); };
+}
+document.addEventListener('DOMContentLoaded', mltShowNameGate);
+</script>
+</body>
+</html>
